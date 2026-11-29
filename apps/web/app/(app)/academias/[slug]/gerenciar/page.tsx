@@ -5,15 +5,19 @@ import { ExternalLink } from "lucide-react";
 import { loadAcademy } from "@/lib/academies";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { daysAgoIso } from "@/lib/time";
 import { routes } from "@/lib/routes";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { CoverImageUpload } from "@/components/media/cover-image-upload";
 import { GalleryManager } from "@/components/media/gallery-manager";
 import { PlanStatusCard } from "@/components/plans/plan-status-card";
+import { AttendancePanel, attendanceRows } from "@/components/attendance/attendance-panel";
 import { AcademyInfoSection, ClassesSection, TeamSection, UnitsSection } from "./manage-sections";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const ATTENDANCE_DAYS = 30;
 
 export const metadata: Metadata = { title: "Gerenciar academia" };
 
@@ -23,7 +27,18 @@ export default async function ManageAcademyPage({ params }: Props) {
   const data = await loadAcademy((await params).slug);
   if (!data || !data.isManager) notFound();
   const supabase = await createClient();
-  const { data: arts } = await supabase.from("martial_arts").select("id, name").order("sort_order");
+  const since = daysAgoIso(ATTENDANCE_DAYS);
+  const [{ data: arts }, { data: checkins }] = await Promise.all([
+    supabase.from("martial_arts").select("id, name").order("sort_order"),
+    // Check-ins feitos na academia (a RLS libera para a gestão, migration 34).
+    supabase
+      .from("checkin_cards")
+      .select("user_id, user_username, user_display_name, user_avatar_path, martial_art_name, trained_at")
+      .eq("academy_id", data.academy.id)
+      .gte("trained_at", since)
+      .order("trained_at", { ascending: false })
+      .limit(3000),
+  ]);
 
   return (
     <>
@@ -50,6 +65,13 @@ export default async function ManageAcademyPage({ params }: Props) {
         <UnitsSection data={data} />
         <ClassesSection data={data} />
         <TeamSection data={data} />
+        <Card id="frequencia" className="scroll-mt-20">
+          <h2 className="mb-1 font-display text-2xl font-semibold">Frequência dos alunos</h2>
+          <p className="mb-4 text-sm text-muted">
+            Check-ins feitos nas aulas da academia nos últimos {ATTENDANCE_DAYS} dias: quem treinou, quantas vezes e em que modalidade.
+          </p>
+          <AttendancePanel rows={attendanceRows(checkins ?? [])} days={ATTENDANCE_DAYS} empty="Nenhum check-in por aqui ainda. Os alunos fazem check-in em Minha jornada → Registrar treino." />
+        </Card>
       </div>
     </>
   );

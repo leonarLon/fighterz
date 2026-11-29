@@ -1433,14 +1433,14 @@ isOneToOne: false
                   ]
                 },"training_checkins": {
                   Row: {
-                    "academy_id": string | null,"class_schedule_id": string | null,"created_at": string,"duration_min": number | null,"id": string,"martial_art_id": string,"notes": string | null,"post_id": string | null,"trained_at": string,"user_id": string
+                    "academy_id": string | null,"class_schedule_id": string | null,"created_at": string,"duration_min": number | null,"id": string,"martial_art_id": string,"notes": string | null,"post_id": string | null,"teacher_class_id": string | null,"teacher_id": string | null,"trained_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "academy_id"?: string | null,"class_schedule_id"?: string | null,"created_at"?: string,"duration_min"?: number | null,"id"?: string,"martial_art_id": string,"notes"?: string | null,"post_id"?: string | null,"trained_at": string,"user_id": string
+                    "academy_id"?: string | null,"class_schedule_id"?: string | null,"created_at"?: string,"duration_min"?: number | null,"id"?: string,"martial_art_id": string,"notes"?: string | null,"post_id"?: string | null,"teacher_class_id"?: string | null,"teacher_id"?: string | null,"trained_at": string,"user_id": string
                   }
                   Update: {
-                    "academy_id"?: string | null,"class_schedule_id"?: string | null,"created_at"?: string,"duration_min"?: number | null,"id"?: string,"martial_art_id"?: string,"notes"?: string | null,"post_id"?: string | null,"trained_at"?: string,"user_id"?: string
+                    "academy_id"?: string | null,"class_schedule_id"?: string | null,"created_at"?: string,"duration_min"?: number | null,"id"?: string,"martial_art_id"?: string,"notes"?: string | null,"post_id"?: string | null,"teacher_class_id"?: string | null,"teacher_id"?: string | null,"trained_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1478,6 +1478,24 @@ isOneToOne: false
       columns: ["post_id"]
 isOneToOne: false
       referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_class_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "training_checkins_user_id_fkey"
@@ -1570,7 +1588,7 @@ isOneToOne: true
           Views: {
             "checkin_cards": {
                   Row: {
-                    "academy_id": string | null,"academy_name": string | null,"academy_slug": string | null,"class_name": string | null,"class_schedule_id": string | null,"created_at": string,"duration_min": number | null,"id": string,"martial_art_id": string,"martial_art_name": string,"notes": string | null,"post_id": string | null,"trained_at": string,"user_id": string
+                    "academy_id": string | null,"academy_name": string | null,"academy_slug": string | null,"class_name": string | null,"class_schedule_id": string | null,"created_at": string,"duration_min": number | null,"id": string,"martial_art_id": string,"martial_art_name": string,"notes": string | null,"place_name": string | null,"post_id": string | null,"teacher_class_id": string | null,"teacher_id": string | null,"trained_at": string,"user_avatar_path": string | null,"user_display_name": string,"user_id": string,"user_username": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1609,6 +1627,24 @@ isOneToOne: false
       columns: ["post_id"]
 isOneToOne: false
       referencedRelation: "posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_class_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "training_checkins_teacher_id_fkey"
+      columns: ["teacher_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "training_checkins_user_id_fkey"
@@ -2000,6 +2036,16 @@ isOneToOne: false
 "admin_create_subscription":
 { Args: { "p_academy"?: string,"p_business"?: string,"p_ends_on"?: string,"p_notes"?: string,"p_plan": string,"p_starts_on"?: string }; Returns: string
                            },
+"admin_list_checkins":
+{ Args: { "p_before"?: string,"p_limit"?: number,"p_user"?: string }; Returns: {
+              "academy_name": string,"academy_slug": string,"avatar_path": string,"class_name": string,"created_at": string,"display_name": string,"duration_min": number,"id": string,"martial_art_name": string,"notes": string,"trained_at": string,"user_id": string,"username": string
+            }[]
+                           },
+"admin_list_posts":
+{ Args: { "p_before"?: string,"p_limit"?: number,"p_query"?: string,"p_user"?: string,"p_visibility"?: Database["public"]['Enums']["visibility"] }; Returns: {
+              "author_avatar_path": string,"author_display_name": string,"author_id": string,"author_username": string,"business_name": string,"caption": string,"comment_count": number,"created_at": string,"deleted_at": string,"id": string,"kind": Database["public"]['Enums']["post_kind"],"like_count": number,"martial_art_name": string,"media": Json,"moderation_status": Database["public"]['Enums']["moderation_status"],"visibility": Database["public"]['Enums']["visibility"]
+            }[]
+                           },
 "admin_search_users":
 { Args: { "p_limit"?: number,"p_query"?: string,"p_status"?: Database["public"]['Enums']["account_status"] }; Returns: {
               "created_at": string,"display_name": string,"email": string,"id": string,"open_reports": number,"post_count": number,"roles": (Database["public"]['Enums']["platform_role"])[],"status": Database["public"]['Enums']["account_status"],"suspended_until": string,"suspension_reason": string,"username": string
@@ -2077,7 +2123,7 @@ isOneToOne: false
 { Args: { "p_category": Database["public"]['Enums']["business_category"],"p_name": string }; Returns: string
                            },
 "create_checkin":
-{ Args: { "p_academy_id"?: string,"p_class_schedule_id"?: string,"p_duration_min"?: number,"p_martial_art_id"?: string,"p_notes"?: string,"p_share"?: boolean,"p_trained_at": string,"p_visibility"?: Database["public"]['Enums']["visibility"] }; Returns: string
+{ Args: { "p_academy_id"?: string,"p_class_schedule_id"?: string,"p_duration_min"?: number,"p_martial_art_id"?: string,"p_notes"?: string,"p_share"?: boolean,"p_teacher_class_id"?: string,"p_trained_at": string,"p_visibility"?: Database["public"]['Enums']["visibility"] }; Returns: string
                            },
 "create_commercial_appeal":
 { Args: { "p_message": string,"p_review": string }; Returns: string
@@ -2399,6 +2445,9 @@ isOneToOne: false
                            },
 "lift_expired_suspensions":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"log_admin_activity_view":
+{ Args: { "p_filters": Json,"p_kind": string,"p_user": string }; Returns: undefined
                            },
 "log_moderation":
 { Args: { "p_action": Database["public"]['Enums']["moderation_action"],"p_expires_at"?: string,"p_reason"?: string,"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined

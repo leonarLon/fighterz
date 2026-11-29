@@ -32,6 +32,8 @@ const ERRORS: Record<string, string> = {
   achieved_on_in_future: "A data não pode ser no futuro.",
   started_on_in_future: "O início não pode ser no futuro.",
   not_the_teacher: "Só o professor indicado pode confirmar.",
+  already_checked_in: "Você já fez check-in nessa aula hoje.",
+  class_not_found: "Aula não encontrada.",
   not_your_teacher: "Só dá para pedir confirmação a um professor que tem você na lista de alunos.",
   not_your_student: "Essa pessoa não está mais na sua lista de alunos.",
 };
@@ -257,4 +259,35 @@ export async function saveJourneyPrivacy(_prev: FormState, formData: FormData): 
     .eq("user_id", user.id);
   if (error) return { status: "error", message: "Não foi possível salvar a privacidade.", values: v };
   return { status: "success", message: "Privacidade da jornada salva.", values: v };
+}
+
+// ---------------------------------------------------------------------------
+// Check-in rápido numa aula de hoje (migration 34)
+// ---------------------------------------------------------------------------
+/** Hoje no horário de Brasília (UTC-3 fixo), no formato AAAA-MM-DD. */
+function todayInBrasilia(now = new Date()) {
+  return new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Check-in na aula de hoje: grade da academia (`academy`) ou grade própria do professor (`teacher`).
+ * O horário registrado é o início da aula; abre 3 h antes. Sem revalidar: a linha mostra "feito" localmente.
+ */
+export async function quickCheckin(kind: "academy" | "teacher", classId: string): Promise<Result> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data: cls } =
+    kind === "academy"
+      ? await supabase.from("class_cards").select("starts_at, weekday").eq("id", classId).maybeSingle()
+      : await supabase.from("teacher_class_cards").select("starts_at, weekday").eq("id", classId).maybeSingle();
+  if (!cls?.starts_at) return { ok: false, message: "Aula não encontrada." };
+  const trainedAt = new Date(`${todayInBrasilia()}T${cls.starts_at.slice(0, 5)}:00-03:00`);
+  if (trainedAt.getTime() - Date.now() > 3 * 3_600_000) return { ok: false, message: "O check-in abre 3 horas antes da aula." };
+
+  const { error } = await supabase.rpc("create_checkin", {
+    p_trained_at: trainedAt.toISOString(),
+    ...(kind === "academy" ? { p_class_schedule_id: classId } : { p_teacher_class_id: classId }),
+  });
+  if (error) return { ok: false, message: message(error, "Não foi possível fazer o check-in.") };
+  return { ok: true, message: "Check-in feito. Bom treino!" };
 }

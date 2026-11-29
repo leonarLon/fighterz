@@ -30,6 +30,7 @@ export const routes = {
   adminEvents: "/admin/eventos",
   adminMartialArts: "/admin/modalidades",
   adminHistory: "/admin/historico",
+  adminActivity: "/admin/atividade",
   adminPlans: "/admin/planos",
   adminCommercial: "/admin/publicidade",
   adminSubscriptions: "/admin/assinaturas",

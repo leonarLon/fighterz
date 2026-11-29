@@ -279,7 +279,7 @@ unique(reporter_id, target_type, target_id) where status in ('open','in_review')
 | teacher_students | só as duas partes (total público em `teacher_profiles.student_count`) | só RPC | só RPC (quem não iniciou aceita) | qualquer parte (RPC) |
 | follows | público para `accepted`; `pending` só as duas partes | follower = uid | seguido aceita | qualquer parte |
 | notifications | destinatário | só triggers (`security definer`) | destinatário (`read_at`) | destinatário |
-| training_checkins / achievements / rank_promotions | conforme `visibility` + `user_settings` | dono | dono; professor só confirma via RPC | dono |
+| training_checkins / achievements / rank_promotions | conforme `visibility` + `user_settings`; check-in também para a gestão da academia onde foi feito e para o professor da aula (migration 34); admin lê tudo pela função `admin_list_checkins` | dono | dono; professor só confirma via RPC | dono |
 | events | `published` para todos | professor aprovado ou admin de academia | organizador | organizador |
 | reports | reporter vê os seus; moderadores veem todos | autenticado + rate limit | moderador | — |
 | moderation_actions / audit | moderador/admin | moderador/admin | **ninguém** | **ninguém** |

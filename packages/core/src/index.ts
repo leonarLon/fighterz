@@ -16,6 +16,7 @@ export * from './domain/commercial';
 export * from './schemas/academy';
 export * from './domain/journey';
 export * from './domain/teacher';
+export * from './domain/attendance';
 export * from './schemas/journey';
 export * from './schemas/business';
 export * from './schemas/plans';

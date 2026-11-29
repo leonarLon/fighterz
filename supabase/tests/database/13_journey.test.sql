@@ -167,7 +167,7 @@ select results_eq(
   'post de treino traz modalidade e academia'
 );
 select throws_ok(
-  format($$ select public.create_checkin(now() + interval '3 hours', %L) $$, :'bjj'),
+  format($$ select public.create_checkin(now() + interval '4 hours', %L) $$, :'bjj'),
   '23514', 'trained_at_in_future', 'treino no futuro'
 );
 select throws_ok(

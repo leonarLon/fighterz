@@ -523,3 +523,38 @@ begin
     (v_t2, v_tatame, v_bjj, 'all', 6, '10:00', '12:00', 'Open mat para todas as faixas.');
 end;
 $$;
+
+-- Check-ins de presença (migration 34): alunos nas aulas do atleta2 na Tatame Central nas últimas 3 semanas,
+-- e no treino do Kru Thiago (atleta16) no Parque Barigui. Alimentam a frequência da academia e do professor.
+do $$
+declare
+  r record;
+  w integer;
+  v_day date;
+begin
+  for r in
+    select p.id as user_id, c.id as class_id, c.academy_id, c.teacher_id, c.martial_art_id, c.weekday, c.starts_at, s.n
+    from (values ('demo', 3), ('atleta3', 2), ('atleta4', 3), ('atleta5', 1), ('atleta8', 2)) as s(username, n)
+    join public.profiles p on p.username = s.username
+    join public.class_schedules c on c.teacher_id = (select id from public.profiles where username = 'atleta2')
+    join public.academies a on a.id = c.academy_id and a.slug = 'tatame-central'
+  loop
+    for w in 1 .. r.n loop
+      v_day := (now() at time zone 'America/Sao_Paulo')::date - (w * 7) + ((r.weekday - extract(dow from (now() at time zone 'America/Sao_Paulo'))::int + 7) % 7);
+      insert into public.training_checkins (user_id, martial_art_id, academy_id, class_schedule_id, teacher_id, trained_at, duration_min)
+      values (r.user_id, r.martial_art_id, r.academy_id, r.class_id, r.teacher_id, (v_day + r.starts_at) at time zone 'America/Sao_Paulo', 90);
+    end loop;
+  end loop;
+
+  insert into public.training_checkins (user_id, martial_art_id, teacher_class_id, teacher_id, trained_at, duration_min)
+  select p.id, tc.martial_art_id, tc.id, tc.teacher_id,
+         (((now() at time zone 'America/Sao_Paulo')::date - 7 * g + ((tc.weekday - extract(dow from (now() at time zone 'America/Sao_Paulo'))::int + 7) % 7)) + tc.starts_at)
+           at time zone 'America/Sao_Paulo',
+         60
+  from public.teacher_classes tc
+  join public.profiles t on t.id = tc.teacher_id and t.username = 'atleta16'
+  cross join (values ('atleta19'), ('atleta20')) as s(username)
+  join public.profiles p on p.username = s.username
+  cross join generate_series(1, 2) as g;
+end;
+$$;

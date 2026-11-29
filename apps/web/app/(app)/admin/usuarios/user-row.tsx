@@ -71,6 +71,11 @@ export function UserRow({
             {user.post_count} posts · desde {formatDateTime(user.created_at)}
             {user.open_reports > 0 ? ` · ${user.open_reports} denúncias abertas` : ""}
           </p>
+          {access.admin && (
+            <Link href={`${routes.adminActivity}?usuario=${user.id}`} className="text-[13px] font-semibold text-accent hover:underline">
+              Ver atividade de {user.display_name}
+            </Link>
+          )}
           {roles.length > 0 && <p className="text-[13px] font-semibold text-accent">{roles.map((r) => ROLE_LABELS[r]).join(", ")}</p>}
           {status === "suspended" && (
             <p className="mt-1 text-sm text-danger">

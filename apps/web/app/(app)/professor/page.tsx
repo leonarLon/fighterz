@@ -4,11 +4,13 @@ import { BadgeCheck, ExternalLink, Info, XCircle } from "lucide-react";
 import { teacherRankOptions } from "@figtherz/core";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { daysAgoIso } from "@/lib/time";
 import { routes } from "@/lib/routes";
 import { ScheduleGrid, type ScheduleItem } from "@/components/academy/schedule-grid";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { InviteStudentForm, StudentLinkList, type StudentLink } from "@/components/teacher/student-links";
+import { AttendancePanel, attendanceRows } from "@/components/attendance/attendance-panel";
 import { MySchedule, type OwnClass, type Place } from "./my-schedule";
 import { TeacherMemberships } from "./memberships";
 import { PromotionRequests, type PromotionRequest } from "./promotion-requests";
@@ -59,14 +61,25 @@ export default async function TeacherAreaPage() {
   let places: Place[] = [];
   let ownClasses: OwnClass[] = [];
   let academyOptions: { id: string; name: string; city: string | null }[] = [];
+  let attendance: ReturnType<typeof attendanceRows> = [];
   if (approved) {
-    const [{ data: pl }, { data: oc }, { data: ac }, { data: activeTeaching }] = await Promise.all([
+    const since = daysAgoIso(30);
+    const [{ data: pl }, { data: oc }, { data: ac }, { data: activeTeaching }, { data: ck }] = await Promise.all([
       supabase.from("teacher_places").select("id, name, academy_id, street, number, complement, neighborhood, city, state, academies(slug)").eq("teacher_id", user.id).order("created_at"),
       supabase.from("teacher_class_cards").select("*").eq("teacher_id", user.id),
       // Academias com endereço cadastrado (o local copia o endereço da unidade).
       supabase.from("academy_units").select("academy_id, city, academies!inner(id, name, status)").eq("is_active", true).eq("academies.status", "active").order("city").limit(1000),
       supabase.from("academy_memberships").select("academy_id").eq("user_id", user.id).eq("role", "teacher").eq("status", "active"),
+      // Só os check-ins nas aulas dele (decisão do usuário; RLS da migration 34).
+      supabase
+        .from("checkin_cards")
+        .select("user_id, user_username, user_display_name, user_avatar_path, martial_art_name, trained_at")
+        .eq("teacher_id", user.id)
+        .gte("trained_at", since)
+        .order("trained_at", { ascending: false })
+        .limit(3000),
     ]);
+    attendance = attendanceRows(ck ?? []);
     const confirmedAcademies = new Set((activeTeaching ?? []).map((m) => m.academy_id));
     places = (pl ?? []).map((p) => ({
       id: p.id,
@@ -190,6 +203,13 @@ export default async function TeacherAreaPage() {
                 <ScheduleGrid items={schedule} showAcademy />
               </div>
             )}
+          </section>
+          <section aria-labelledby="frequencia" className="scroll-mt-20">
+            <h2 id="frequencia" className="font-display text-2xl font-semibold">
+              Frequência nas suas aulas
+            </h2>
+            <p className="mb-3 text-muted">Check-ins dos últimos 30 dias nas aulas que você dá (na grade das academias ou na sua grade).</p>
+            <AttendancePanel rows={attendance} days={30} empty="Ninguém fez check-in nas suas aulas nos últimos 30 dias." />
           </section>
           <section aria-labelledby="graduacoes-pendentes">
             <h2 id="graduacoes-pendentes" className="mb-3 font-display text-2xl font-semibold">
