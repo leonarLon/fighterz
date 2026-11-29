@@ -249,9 +249,14 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
             <h2 id="treinos-titulo" className="flex items-center gap-2 font-display text-2xl font-semibold">
               <Dumbbell aria-hidden className="size-6 text-accent" /> Treinos
             </h2>
-            <Link href={routes.newCheckin} className={buttonClasses()}>
-              <CalendarCheck aria-hidden className="size-4" /> Registrar treino
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link href={routes.newCheckin} className={buttonClasses("secondary")}>
+                Registrar treino
+              </Link>
+              <Link href={routes.checkin} className={buttonClasses()}>
+                <CalendarCheck aria-hidden className="size-4" /> Fazer check-in
+              </Link>
+            </div>
           </div>
 
           <Card>

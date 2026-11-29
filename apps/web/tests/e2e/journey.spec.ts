@@ -92,7 +92,7 @@ test.describe("jornada", () => {
     await signInViaUi(page, DEMO.email, DEMO.password);
     await expect(page).toHaveURL(/\/inicio$/);
     const violations: string[] = [];
-    for (const path of ["/jornada", "/jornada/treino", "/eventos", "/eventos/novo"]) {
+    for (const path of ["/jornada", "/jornada/treino", "/checkin", "/eventos", "/eventos/novo"]) {
       await page.goto(path);
       violations.push(...(await axe(page)));
     }

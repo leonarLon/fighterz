@@ -88,14 +88,27 @@ test.describe("atividade e check-in", () => {
 
     // Aluno (demo tem vínculo de aluno na Tatame Central) faz o check-in rápido.
     const student = await as(browser, DEMO.email);
-    await student.page.goto("/jornada/treino");
+    // Aba própria no menu.
+    await student.page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }).getByRole("link", { name: "Check-in", exact: true }).click();
+    await expect(student.page).toHaveURL(/\/checkin$/);
     const row = student.page.getByRole("listitem").filter({ hasText: name });
     await row.getByRole("button", { name: /Fazer check-in/ }).click();
     await expect(row.getByText("Check-in feito", { exact: true })).toBeVisible();
+    const todayList = student.page.getByRole("region", { name: /Hoje: \d+ check-ins?/ });
+    await expect(todayList.getByRole("listitem").filter({ hasText: name })).toBeVisible();
     await student.page.reload();
     await expect(student.page.getByRole("listitem").filter({ hasText: name }).getByText("Check-in feito", { exact: true })).toBeVisible();
     await expect(student.page.getByRole("heading", { name: /Esta semana: \d+ treinos?/ })).toBeVisible();
     await expectNoAxeViolations(student.page);
+
+    // Segunda modalidade no mesmo dia: check-in livre, depois desfeito.
+    await student.page.getByRole("radio", { name: "Muay Thai" }).check();
+    await student.page.getByRole("button", { name: "Fazer check-in agora" }).click();
+    await expect(student.page.getByText("Check-in feito. Já está na sua jornada. Bom treino!")).toBeVisible();
+    const free = todayList.getByRole("listitem").filter({ hasText: "Muay Thai" }).last();
+    await expect(free).toBeVisible();
+    await free.getByRole("button", { name: /Desfazer/ }).click();
+    await expect(todayList.getByRole("listitem").filter({ hasText: name })).toBeVisible();
 
     // Academia vê a frequência.
     const ownerUi = await as(browser, "atleta1@figtherz.local");

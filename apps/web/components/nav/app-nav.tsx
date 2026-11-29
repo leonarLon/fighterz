@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Bookmark, Building2, CalendarDays, CalendarSearch, Compass, GraduationCap, Medal, House, Plus, Settings, Store, UserRound, type LucideIcon } from "lucide-react";
+import { Bell, Bookmark, Building2, CalendarCheck, CalendarDays, CalendarSearch, Compass, GraduationCap, Medal, House, Plus, Settings, Store, UserRound, type LucideIcon } from "lucide-react";
 import { routes } from "@/lib/routes";
 import { cn } from "@/components/ui/cn";
 import { Logo } from "@/components/ui/logo";
@@ -17,6 +17,7 @@ function items(username: string): Item[] {
   return [
     { href: routes.feed, label: "Início", icon: House },
     { href: routes.explore, label: "Explorar", icon: Compass },
+    { href: routes.checkin, label: "Check-in", icon: CalendarCheck },
     { href: routes.publish, label: "Publicar", icon: Plus, primary: true },
     { href: routes.notifications, label: "Notificações", icon: Bell, badge: true },
     { href: routes.profile(username), label: "Perfil", icon: UserRound },
@@ -133,7 +134,7 @@ export function BottomNav({ username }: { username: string }) {
       aria-label="Principal"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      <ul className="mx-auto grid max-w-lg grid-cols-6">
         {items(username).map(({ href, label, icon: Icon, primary, badge }) => {
           const active = isActive(pathname, href);
           return (
@@ -144,7 +145,7 @@ export function BottomNav({ username }: { username: string }) {
                 // Só o botão Publicar não tem texto visível; os demais usam o próprio rótulo (WCAG 2.5.3).
                 aria-label={primary ? label : undefined}
                 className={cn(
-                  "flex min-h-14 min-w-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold",
+                  "flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold",
                   active ? "text-accent" : "text-muted",
                 )}
               >

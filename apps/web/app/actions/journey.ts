@@ -289,5 +289,25 @@ export async function quickCheckin(kind: "academy" | "teacher", classId: string)
     ...(kind === "academy" ? { p_class_schedule_id: classId } : { p_teacher_class_id: classId }),
   });
   if (error) return { ok: false, message: message(error, "Não foi possível fazer o check-in.") };
+  revalidatePath(routes.journey);
   return { ok: true, message: "Check-in feito. Bom treino!" };
+}
+
+/**
+ * Check-in "estou treinando agora" sem aula da grade: modalidade e, se quiser, a academia (com vínculo).
+ * Pode repetir no mesmo dia (outra modalidade); o limite diário do banco continua valendo.
+ */
+export async function checkinNow(martialArtId: string, academyId: string | null): Promise<Result> {
+  await requireUser();
+  if (!UUID.test(martialArtId)) return { ok: false, message: "Escolha a modalidade." };
+  if (academyId && !UUID.test(academyId)) return { ok: false, message: "Academia não encontrada." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("create_checkin", {
+    p_trained_at: new Date().toISOString(),
+    p_martial_art_id: martialArtId,
+    p_academy_id: academyId ?? undefined,
+  });
+  if (error) return { ok: false, message: message(error, "Não foi possível fazer o check-in.") };
+  revalidatePath(routes.journey);
+  return { ok: true, message: "Check-in feito. Já está na sua jornada. Bom treino!" };
 }

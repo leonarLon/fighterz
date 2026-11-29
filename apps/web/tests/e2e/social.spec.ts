@@ -218,7 +218,7 @@ test("perfil próprio: atalhos para publicar e montar a jornada, sem travar", as
   await expect(main.getByRole("link", { name: "Editar perfil" })).toBeVisible();
   await expect(main.getByRole("link", { name: "Adicionar foto" })).toBeVisible();
   const quick = page.getByRole("navigation", { name: "Adicionar ao perfil" });
-  await expect(quick.getByRole("link", { name: "Registrar treino" })).toHaveAttribute("href", "/jornada/treino");
+  await expect(quick.getByRole("link", { name: "Check-in" })).toHaveAttribute("href", "/checkin");
   await expect(main.getByRole("link", { name: "Montar minha jornada" })).toBeVisible();
   await expect(main.getByText("Você ainda não publicou")).toBeVisible();
 

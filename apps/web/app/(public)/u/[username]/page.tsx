@@ -180,7 +180,7 @@ export default async function PublicProfilePage({ params }: Props) {
       {isOwner && (
         <nav aria-label="Adicionar ao perfil" className="grid grid-cols-3 gap-2">
           {[
-            { href: routes.newCheckin, label: "Registrar treino", icon: Dumbbell },
+            { href: routes.checkin, label: "Check-in", icon: Dumbbell },
             { href: `${routes.journey}#graduacoes`, label: "Graduação", icon: Medal },
             { href: `${routes.journey}#conquistas`, label: "Conquista", icon: Trophy },
           ].map(({ href, label, icon: Icon }) => (

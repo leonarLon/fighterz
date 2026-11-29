@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { formatTime } from "@figtherz/core";
 import { quickCheckin } from "@/app/actions/journey";
@@ -19,6 +20,7 @@ export type TodayClass = {
 
 /** Aulas de hoje com um toque para fazer check-in. A academia e o professor da aula veem o check-in. */
 export function QuickCheckin({ classes }: { classes: TodayClass[] }) {
+  const router = useRouter();
   const [done, setDone] = useState(() => new Set(classes.filter((c) => c.done).map((c) => `${c.kind}:${c.id}`)));
   const [notice, setNotice] = useState<{ key: string; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -26,7 +28,7 @@ export function QuickCheckin({ classes }: { classes: TodayClass[] }) {
   if (classes.length === 0) {
     return (
       <p className="text-sm text-muted">
-        Nenhuma aula hoje nas suas academias ou com seus professores. Use o formulário abaixo para registrar outro treino.
+        Nenhuma aula de hoje nas suas academias ou com seus professores. Use o check-in livre abaixo.
       </p>
     );
   }
@@ -64,7 +66,10 @@ export function QuickCheckin({ classes }: { classes: TodayClass[] }) {
                   startTransition(async () => {
                     const result = await quickCheckin(c.kind, c.id);
                     setNotice({ key, text: result.message ?? "" });
-                    if (result.ok) setDone((cur) => new Set(cur).add(key));
+                    if (result.ok) {
+                      setDone((cur) => new Set(cur).add(key));
+                      router.refresh(); // atualiza "Hoje" e a semana
+                    }
                   })
                 }
               >
