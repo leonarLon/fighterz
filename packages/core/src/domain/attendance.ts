@@ -73,3 +73,16 @@ export function currentWeekDays(checkins: string[], now: Date = new Date()) {
   }
   return days;
 }
+
+/** Aulas fixas seguidas com check-in para ganhar o foguinho (espelha `streak_fire_min()` no banco). */
+export const STREAK_FIRE_MIN = 10;
+
+/** Progresso até o foguinho: quantas faltam e a fração para a barra. */
+export function streakProgress(current: number) {
+  const safe = Math.max(0, Math.floor(current));
+  return {
+    onFire: safe >= STREAK_FIRE_MIN,
+    remaining: Math.max(0, STREAK_FIRE_MIN - safe),
+    ratio: Math.min(1, safe / STREAK_FIRE_MIN),
+  };
+}

@@ -225,6 +225,10 @@ Dedup: unique parcial em (recipient, actor, type, post_id) para `like`.
 > - A visibilidade da jornada vem de `user_settings` (`show_ranks`, `show_achievements`, `show_checkins`), e não de uma coluna `visibility` por linha. A função `can_view_journey(dono, seção)` aplica a escolha mais a privacidade do perfil e bloqueios.
 > - `rank_promotions` ganhou `user_id` (copiado da modalidade por trigger, para a RLS) e `confirmed_at`. O trigger valida graduação da modalidade, `degree <= max_degrees`, data não futura e professor aprovado. Editar graduação, grau, data ou professor volta a promoção para `self_reported`. Recusar a confirmação desfaz a indicação do professor.
 > - `training_checkins` **não** tem confirmação pelo professor (só graduações têm) nem `unit_id`/`visibility`. Check-in só nasce por `create_checkin()`, que cria o post `kind = 'checkin'` na mesma transação quando o usuário escolhe compartilhar. `posts.academy_id` foi criado para o card "registrou um treino em X".
+
+**class_enrollments** (migration 35): `id`, `user_id`, `class_schedule_id` ou `teacher_class_id` (exatamente um), `created_at`. Aulas fixas do aluno, até 20; só o dono lê e escreve.
+
+**checkin_streaks** (migration 35): `user_id` (PK), `current_streak`, `best_streak`, `evaluated_through date`, `last_miss_on`. Só o banco escreve (`evaluate_checkin_streaks`, pg_cron diário); leitura pública só pela função `checkin_streak(p_user)` (foguinho com 10+).
 > - Views de leitura: `journey_cards`, `promotion_cards`, `checkin_cards` (`security_invoker`). `get_training_summary(user)` dá o resumo para o perfil.
 
 ### 4.6 Eventos

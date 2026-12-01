@@ -293,6 +293,23 @@ export async function quickCheckin(kind: "academy" | "teacher", classId: string)
   return { ok: true, message: "Check-in feito. Bom treino!" };
 }
 
+/** Marca ou desmarca uma aula fixa (base do foguinho, migration 35). Sem revalidar: o botão muda localmente. */
+export async function setClassEnrollment(kind: "academy" | "teacher", classId: string, enrolled: boolean): Promise<Result> {
+  await requireUser();
+  if (!UUID.test(classId)) return { ok: false, message: "Aula não encontrada." };
+  const supabase = await createClient();
+  const column = kind === "academy" ? "class_schedule_id" : "teacher_class_id";
+  const { error } = enrolled
+    ? await supabase.from("class_enrollments").insert(kind === "academy" ? { class_schedule_id: classId } : { teacher_class_id: classId })
+    : await supabase.from("class_enrollments").delete().eq(column, classId);
+  if (error) {
+    if (error.code === "23505") return { ok: true };
+    if (error.message === "enrollment_limit") return { ok: false, message: "Limite de 20 aulas fixas." };
+    return { ok: false, message: message(error, "Não foi possível salvar.") };
+  }
+  return { ok: true };
+}
+
 /**
  * Check-in "estou treinando agora" sem aula da grade: modalidade e, se quiser, a academia (com vínculo).
  * Pode repetir no mesmo dia (outra modalidade); o limite diário do banco continua valendo.

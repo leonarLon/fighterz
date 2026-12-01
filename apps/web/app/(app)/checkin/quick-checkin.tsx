@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, MapPin } from "lucide-react";
+import { CheckCircle2, Flame, MapPin } from "lucide-react";
 import { formatTime } from "@figtherz/core";
 import { quickCheckin } from "@/app/actions/journey";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ export type TodayClass = {
   placeName: string;
   teacherName: string | null;
   done: boolean;
+  fixed?: boolean;
 };
 
 /** Aulas de hoje com um toque para fazer check-in. A academia e o professor da aula veem o check-in. */
@@ -43,6 +44,11 @@ export function QuickCheckin({ classes }: { classes: TodayClass[] }) {
             <div className="min-w-0">
               <p className="font-semibold tabular-nums">
                 {formatTime(c.starts_at)}–{formatTime(c.ends_at)} · {c.title}
+                {c.fixed && (
+                  <span className="ml-2 inline-flex items-center gap-0.5 rounded-full border border-warning px-2 align-middle text-[12px] font-semibold">
+                    <Flame aria-hidden className="size-3 fill-warning text-warning" /> Aula fixa
+                  </span>
+                )}
               </p>
               <p className="flex items-center gap-1 text-[13px] text-muted">
                 <MapPin aria-hidden className="size-3.5 shrink-0" />

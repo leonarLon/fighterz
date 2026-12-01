@@ -6,6 +6,7 @@ import { Camera, Dumbbell, GraduationCap, Lock, MapPin, Medal, Newspaper, Pencil
 import { compactCount } from "@figtherz/core";
 import { loadMoreProfilePosts } from "@/app/actions/posts";
 import { ButtonLink } from "@/components/ui/button";
+import { FireBadge } from "@/components/checkin/streak";
 import { Avatar } from "@/components/ui/avatar";
 import { BeltDivider } from "@/components/ui/belt";
 import { Card } from "@/components/ui/card";
@@ -41,7 +42,12 @@ export default async function PublicProfilePage({ params }: Props) {
   const isOwner = viewer?.id === profile.id;
 
   // Professor aprovado mostra o total de alunos (público, como os seguidores).
-  const { data: teacherCard } = await supabase.from("teacher_cards").select("student_count").eq("user_id", profile.id).maybeSingle();
+  const [{ data: teacherCard }, { data: streakRows }] = await Promise.all([
+    supabase.from("teacher_cards").select("student_count").eq("user_id", profile.id).maybeSingle(),
+    // Foguinho (migration 35): público, como os seguidores.
+    supabase.rpc("checkin_streak", { p_user: profile.id }),
+  ]);
+  const streak = streakRows?.[0];
   // Professor: próxima aula (grade própria + academias com vínculo ativo).
   let teacherSlots: WeeklySlot[] = [];
   if (teacherCard) {
@@ -96,6 +102,7 @@ export default async function PublicProfilePage({ params }: Props) {
                 </span>
               )}
             </p>
+            {streak?.on_fire && <FireBadge streak={streak.current_streak} className="mt-1.5" />}
             {location && (
               <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">
                 <MapPin aria-hidden className="size-3.5" /> {location}

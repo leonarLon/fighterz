@@ -558,3 +558,26 @@ begin
   cross join generate_series(1, 2) as g;
 end;
 $$;
+
+-- Foguinho (migration 35): demo e atleta3 têm as aulas do atleta2 na Tatame Central como fixas.
+-- A avaliação percorre as últimas 3 semanas: demo foi a todas (3 + 9 = 12, com foguinho);
+-- atleta3 faltou na primeira semana (6 seguidas).
+do $$
+declare
+  v_start date := (now() at time zone 'America/Sao_Paulo')::date - 22;
+begin
+  insert into public.checkin_streaks (user_id, current_streak, best_streak, evaluated_through)
+  select id, case username when 'demo' then 3 else 0 end, case username when 'demo' then 3 else 0 end, v_start
+  from public.profiles where username in ('demo', 'atleta3');
+
+  insert into public.class_enrollments (user_id, class_schedule_id, created_at)
+  select p.id, c.id, now() - interval '30 days'
+  from public.profiles p
+  cross join public.class_schedules c
+  join public.academies a on a.id = c.academy_id and a.slug = 'tatame-central'
+  where p.username in ('demo', 'atleta3')
+    and c.teacher_id = (select id from public.profiles where username = 'atleta2');
+
+  perform public.evaluate_checkin_streaks();
+end;
+$$;

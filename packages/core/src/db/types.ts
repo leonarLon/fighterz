@@ -401,6 +401,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"checkin_streaks": {
+                  Row: {
+                    "best_streak": number,"current_streak": number,"evaluated_through": string,"last_miss_on": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "best_streak"?: number,"current_streak"?: number,"evaluated_through": string,"last_miss_on"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "best_streak"?: number,"current_streak"?: number,"evaluated_through"?: string,"last_miss_on"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "checkin_streaks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"class_enrollments": {
+                  Row: {
+                    "class_schedule_id": string | null,"created_at": string,"id": string,"teacher_class_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_schedule_id"?: string | null,"created_at"?: string,"id"?: string,"teacher_class_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "class_schedule_id"?: string | null,"created_at"?: string,"id"?: string,"teacher_class_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_enrollments_class_schedule_id_fkey"
+      columns: ["class_schedule_id"]
+isOneToOne: false
+      referencedRelation: "class_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_class_schedule_id_fkey"
+      columns: ["class_schedule_id"]
+isOneToOne: false
+      referencedRelation: "class_schedules"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_class_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_teacher_class_id_fkey"
+      columns: ["teacher_class_id"]
+isOneToOne: false
+      referencedRelation: "teacher_classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_enrollments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"class_schedules": {
                   Row: {
                     "academy_id": string,"accepts_trial": boolean,"created_at": string,"ends_at": string,"id": string,"level": Database["public"]['Enums']["class_level"],"martial_art_id": string,"name": string,"notes": string | null,"starts_at": string,"status": Database["public"]['Enums']["class_status"],"teacher_id": string | null,"unit_id": string,"updated_at": string,"weekday": number
@@ -2090,6 +2154,14 @@ isOneToOne: false
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window": string }; Returns: boolean
                            },
+"checkin_streak":
+{ Args: { "p_user": string }; Returns: {
+              "best_streak": number,"current_streak": number,"enrolled_count": number,"on_fire": boolean,"today_pending": number
+            }[]
+                           },
+"class_enrollments_limit":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "close_reports":
 { Args: { "p_dismiss": boolean,"p_reason"?: string,"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: number
                            },
@@ -2155,8 +2227,16 @@ isOneToOne: false
 "enforce_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window": string }; Returns: undefined
                            },
+"enrolled_occurrences":
+{ Args: { "p_day": string,"p_user": string }; Returns: {
+              "attended": boolean,"starts_at": string
+            }[]
+                           },
 "entitlement":
 { Args: { "p_entity": string,"p_key": string,"p_kind": string }; Returns: number
+                           },
+"evaluate_checkin_streaks":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "event_owner_visible":
 { Args: { "p_academy": string,"p_created_by": string }; Returns: boolean
@@ -2549,6 +2629,9 @@ isOneToOne: false
                            },
 "slugify":
 { Args: { "p_text": string }; Returns: string
+                           },
+"streak_fire_min":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "suspend_user":
 { Args: { "p_days": number,"p_reason": string,"p_user": string }; Returns: undefined

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentWeekDays, summarizeAttendance } from './index';
+import { currentWeekDays, streakProgress, summarizeAttendance } from './index';
 
 const row = (userId: string, art: string, at: string) => ({ userId, username: userId, displayName: userId.toUpperCase(), avatarPath: null, martialArtName: art, trainedAt: at });
 
@@ -26,5 +26,19 @@ describe('frequência', () => {
     // 23/11 20:30 e 23/11 23:00 (Brasília) caem na segunda.
     expect(days[0]!.count).toBe(2);
     expect(days[6]).toMatchObject({ count: 1, isToday: true, weekday: 0 });
+  });
+});
+
+describe("streakProgress", () => {
+  it("conta quantas faltam até o foguinho", () => {
+    expect(streakProgress(0)).toEqual({ onFire: false, remaining: 10, ratio: 0 });
+    expect(streakProgress(7)).toEqual({ onFire: false, remaining: 3, ratio: 0.7 });
+  });
+  it("com 10 ou mais tem foguinho", () => {
+    expect(streakProgress(10)).toEqual({ onFire: true, remaining: 0, ratio: 1 });
+    expect(streakProgress(25).ratio).toBe(1);
+  });
+  it("ignora valores inválidos", () => {
+    expect(streakProgress(-3).remaining).toBe(10);
   });
 });
