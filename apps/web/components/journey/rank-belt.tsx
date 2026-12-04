@@ -13,6 +13,8 @@ type Props = {
   className?: string;
   /** Só o desenho, sem o texto ao lado (o texto precisa estar em outro lugar). */
   compact?: boolean;
+  /** Sistema de graduação, quando a modalidade tem mais de um (Muay Thai: CBMTT ou CBMT). */
+  system?: string | null;
 };
 
 const BLACK = "#111111";
@@ -22,7 +24,7 @@ const OUTLINE = "var(--border)";
  * Graduação desenhada com as cores do catálogo (dados, não marca: DESIGN_SYSTEM.md §2.6), no formato da
  * modalidade. A informação também vai em texto: a cor nunca é a única pista.
  */
-export function RankBelt({ name, color, secondaryColor, degree = 0, confirmed, artSlug, className, compact }: Props) {
+export function RankBelt({ name, color, secondaryColor, degree = 0, confirmed, artSlug, className, compact, system }: Props) {
   const style = rankStyle(artSlug);
   const main = color ?? "#9CA3AF";
   const label = rankLabel(name, degree);
@@ -30,7 +32,12 @@ export function RankBelt({ name, color, secondaryColor, degree = 0, confirmed, a
   return (
     <span className={cn("inline-flex items-center gap-2", className)} data-rank-style={style}>
       <RankGraphic style={style} main={main} secondary={secondaryColor ?? null} degree={degree ?? 0} name={name} />
-      {!compact && <span className="text-sm font-semibold">{label}</span>}
+      {!compact && (
+        <span className="text-sm font-semibold">
+          {label}
+          {system && <span className="text-[13px] font-normal text-muted"> · {system}</span>}
+        </span>
+      )}
       {confirmed && (
         <span className="inline-flex items-center gap-1 text-[13px] font-medium text-success">
           <BadgeCheck aria-hidden className="size-4" /> Confirmada pelo professor
@@ -47,9 +54,15 @@ function RankGraphic({ style, main, secondary, degree, name }: { style: RankStyl
   const background = secondary ? `repeating-linear-gradient(90deg, ${main} 0 14px, ${secondary} 14px 28px)` : main;
   if (style === "faixa") {
     // Faixa lisa: dans ficam no nome; "ponta preta" vira a ponta da faixa.
+    // Com ponta, a segunda cor é a da ponta, não listras (o catálogo antigo guardava "Vermelha e Preta" como bicolor).
     const tip = rankTipColor(name);
     return (
-      <span aria-hidden className="relative inline-flex h-3.5 w-28 shrink-0 overflow-hidden rounded-sm border border-border" style={{ background }}>
+      <span
+        aria-hidden
+        data-rank-tip={tip ? "" : undefined}
+        className="relative inline-flex h-3.5 w-28 shrink-0 overflow-hidden rounded-sm border border-border"
+        style={{ background: tip ? main : background }}
+      >
         {tip && <span className="absolute inset-y-0 right-0 w-5" style={{ background: tip }} />}
       </span>
     );

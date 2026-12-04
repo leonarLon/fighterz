@@ -57,18 +57,15 @@ export async function JourneyCard({ supabase, userId, isOwner = false }: { supab
                 <li key={a.id} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-center sm:gap-3">
                   <span className="font-semibold">{a.martial_art_name}</span>
                   {a.has_ranks && a.rank_name ? (
-                    <span className="flex flex-wrap items-center gap-x-2">
-                      <RankBelt
-                        artSlug={a.martial_art_slug}
-                        name={a.rank_name}
-                        color={a.rank_color}
-                        secondaryColor={a.rank_secondary_color}
-                        degree={a.current_degree}
-                        confirmed={a.current_confirmed ?? false}
-                      />
-                      {/* Modalidade com mais de um sistema (Muay Thai: CBMTT ou CBMT). */}
-                      {a.rank_system_name && <span className="text-[13px] text-muted">{a.rank_system_name}</span>}
-                    </span>
+                    <RankBelt
+                      artSlug={a.martial_art_slug}
+                      name={a.rank_name}
+                      color={a.rank_color}
+                      secondaryColor={a.rank_secondary_color}
+                      degree={a.current_degree}
+                      confirmed={a.current_confirmed ?? false}
+                      system={a.rank_system_name}
+                    />
                   ) : (
                     <span className="text-sm text-muted">{a.started_on ? `Desde ${formatDate(a.started_on)}` : "Praticante"}</span>
                   )}

@@ -87,7 +87,25 @@ test("Muay Thai pela CBMT: escolhe o sistema, registra kruang com ponta e troca 
   const kruang = page.locator("main").locator('[data-rank-style="kruang"]').first();
   await expect(kruang).toContainText("Kruang Vermelho ponta azul-claro");
   await expect(kruang.locator("[data-rank-tip]")).toHaveCount(1);
-  await expect(page.locator("main").getByText("CBMT", { exact: true })).toBeVisible();
+  await expect(kruang).toContainText("Kruang Vermelho ponta azul-claro · CBMT");
+});
+
+test("seed: várias modalidades no perfil, cada uma com a própria graduação", async ({ page }) => {
+  await page.goto("/u/atleta13");
+  const main = page.locator("main");
+  await expect(main.locator('[data-rank-style="kruang"]')).toContainText(["Kruang Vermelho e Branco · CBMTT"]);
+  await expect(main.locator('[data-rank-style="faixa"]')).toContainText(["Faixa Verde", "Faixa Preta · 1º Dan"]);
+
+  // Taekwondo: vermelha com a ponta preta (sem listras).
+  await page.goto("/u/atleta8");
+  const tkd = page.locator("main").locator('[data-rank-style="faixa"]', { hasText: "Faixa Vermelha ponta preta" });
+  const belt = tkd.locator("[data-rank-tip]");
+  await expect(belt).toHaveCount(1);
+  expect(await belt.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
+
+  // Modalidade sem graduação aparece com a data de início.
+  await page.goto("/u/atleta5");
+  await expect(page.locator("main").getByText("Desde 10 de janeiro de 2023")).toBeVisible();
 });
 
 test("troca de CBMTT para CBMT antes de registrar graduação", async ({ page }) => {

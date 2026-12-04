@@ -599,3 +599,65 @@ begin
   perform public.evaluate_checkin_streaks();
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Várias modalidades por atleta (04/12/2026, pedido do usuário): cada uma com a própria graduação no perfil.
+-- atleta1 BJJ+Judô, atleta3 Capoeira+BJJ, atleta4 Karatê+Kickboxing, atleta5 (+Boxe, BJJ), atleta8 TKD+Krav Maga,
+-- atleta10 Muay Thai CBMTT+MMA+BJJ, atleta11 Judô+BJJ, atleta12 Capoeira+Muay Thai CBMT, atleta13 Kickboxing+Muay Thai+Krav Maga.
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  r record;
+  g text;
+  v_user uuid;
+  v_art uuid;
+  v_sys uuid;
+  v_uma uuid;
+  v_rank uuid;
+begin
+  for r in
+    select * from (values
+      ('atleta1',  'jiu-jitsu',  null,    date '2017-03-01', array['Faixa Branca|4|2018-12-10', 'Faixa Azul|4|2021-06-05', 'Faixa Roxa|2|2024-08-17']),
+      ('atleta1',  'judo',       null,    date '2022-02-01', array['Faixa Cinza|0|2022-09-01', 'Faixa Azul|0|2023-07-01', 'Faixa Verde|0|2025-06-20']),
+      ('atleta3',  'capoeira',   null,    date '2016-01-01', array['Corda Amarela|0|2017-01-15', 'Corda Azul|0|2020-01-20', 'Corda Verde|0|2024-01-21']),
+      ('atleta3',  'jiu-jitsu',  null,    date '2023-05-01', array['Faixa Azul|1|2025-11-08']),
+      ('atleta4',  'karate',     null,    date '2012-04-01', array['Faixa Verde|0|2016-12-01', 'Faixa Marrom|0|2022-11-26']),
+      ('atleta4',  'kickboxing', null,    date '2021-08-01', array['Faixa Azul|0|2025-03-15']),
+      ('atleta5',  'boxe',       null,    date '2023-01-10', array[]::text[]),
+      ('atleta5',  'jiu-jitsu',  null,    date '2024-02-01', array['Faixa Branca|3|2025-10-04']),
+      ('atleta8',  'taekwondo',  null,    date '2014-03-01', array['Faixa Azul|0|2018-06-01', 'Faixa Vermelha ponta preta|0|2024-12-07']),
+      ('atleta8',  'krav-maga',  null,    date '2023-09-01', array['Faixa Laranja|0|2025-08-30']),
+      ('atleta10', 'muay-thai',  'cbmtt', date '2020-02-01', array['Kruang Amarelo|0|2020-08-01', 'Kruang Verde|0|2022-03-12', 'Kruang Azul e Branco|0|2025-04-26']),
+      ('atleta10', 'mma',        null,    date '2022-06-01', array[]::text[]),
+      ('atleta10', 'jiu-jitsu',  null,    date '2021-01-15', array['Faixa Azul|2|2024-05-18']),
+      ('atleta11', 'judo',       null,    date '2008-03-01', array['Faixa Marrom|0|2015-10-01', 'Faixa Preta · 1º Dan|0|2019-11-30']),
+      ('atleta11', 'jiu-jitsu',  null,    date '2016-07-01', array['Faixa Roxa|4|2021-09-11', 'Faixa Marrom|4|2025-07-19']),
+      ('atleta12', 'capoeira',   null,    date '2005-01-01', array['Corda Marrom (Instrutor)|0|2015-02-01', 'Corda Vermelha e Branca (Contramestre)|0|2023-02-12']),
+      ('atleta12', 'muay-thai',  'cbmt',  date '2018-04-01', array['Kruang Azul-escuro (Instrutor auxiliar)|0|2023-05-06', 'Kruang Azul-escuro ponta preta (Instrutor)|0|2025-09-13']),
+      ('atleta13', 'kickboxing', null,    date '2013-02-01', array['Faixa Marrom|0|2018-03-01', 'Faixa Preta · 1º Dan|0|2021-12-04']),
+      ('atleta13', 'muay-thai',  'cbmtt', date '2019-01-01', array['Kruang Marrom|0|2023-01-28', 'Kruang Vermelho e Branco|0|2025-10-25']),
+      ('atleta13', 'krav-maga',  null,    date '2024-03-01', array['Faixa Verde|0|2025-11-22'])
+    ) as t(username, art, sys, started, ranks)
+  loop
+    v_user := (select id from public.profiles where username = r.username);
+    v_art := (select id from public.martial_arts where slug = r.art);
+    if v_user is null or v_art is null then
+      raise exception 'nao encontrado: % %', r.username, r.art;
+    end if;
+    if exists (select 1 from public.user_martial_arts where user_id = v_user and martial_art_id = v_art) then
+      continue;
+    end if;
+    v_sys := coalesce((select id from public.rank_systems where martial_art_id = v_art and slug = r.sys), public.default_rank_system(v_art));
+    insert into public.user_martial_arts (user_id, martial_art_id, rank_system_id, started_on)
+    values (v_user, v_art, v_sys, r.started) returning id into v_uma;
+    foreach g in array r.ranks loop
+      v_rank := (select id from public.martial_art_ranks where rank_system_id = v_sys and name = split_part(g, '|', 1));
+      if v_rank is null then
+        raise exception 'graduacao nao encontrada: % %', r.art, g;
+      end if;
+      insert into public.rank_promotions (user_martial_art_id, user_id, rank_id, degree, promoted_on)
+      values (v_uma, v_user, v_rank, split_part(g, '|', 2)::smallint, split_part(g, '|', 3)::date);
+    end loop;
+  end loop;
+end;
+$$;
