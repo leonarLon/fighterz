@@ -19,6 +19,29 @@ export function teacherRankOptions<R extends TeacherRank>(art: TeacherArt, ranks
   return min == null ? [] : ranks.filter((r) => r.ordinal >= min).sort((a, b) => a.ordinal - b.ordinal);
 }
 
+/** Sistema de graduação da modalidade (migration 37: CBMTT e CBMT no Muay Thai; "Padrão" nas demais). */
+export type TeacherRankSystem = { id: string; name: string; isDefault: boolean; teacherMinOrdinal: number | null; sortOrder?: number };
+
+/**
+ * Graduações que permitem ser professor, sistema por sistema (espelha rank_system_teacher_min). Com mais
+ * de um sistema, cada opção leva o nome do sistema (`systemName`) para não confundir "Kruang Branco" da
+ * CBMTT com o da CBMT.
+ */
+export function teacherRankOptionsBySystem<R extends TeacherRank & { rank_system_id: string }>(
+  art: TeacherArt,
+  systems: TeacherRankSystem[],
+  ranks: R[],
+): (R & { systemName: string | null })[] {
+  const ordered = [...systems].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  const multi = ordered.length > 1;
+  return ordered.flatMap((s) =>
+    teacherRankOptions(
+      { hasRanks: art.hasRanks, teacherMinOrdinal: s.teacherMinOrdinal ?? (s.isDefault ? art.teacherMinOrdinal : null) },
+      ranks.filter((r) => r.rank_system_id === s.id),
+    ).map((r) => ({ ...r, systemName: multi ? s.name : null })),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Próxima aula (horário de Brasília, UTC-3 fixo desde 2019; ver APP_TIMEZONE)
 // ---------------------------------------------------------------------------

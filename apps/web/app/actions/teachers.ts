@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { inviteSchema, teacherProfileSchema, teacherRankOptions } from "@figtherz/core";
+import { inviteSchema, teacherProfileSchema, teacherRankOptionsBySystem } from "@figtherz/core";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { fromZodError, text, type FormState } from "@/lib/form-state";
@@ -28,16 +28,20 @@ export async function saveTeacherProfile(_prev: FormState, formData: FormData): 
 
   // Critério de professor (faixa preta ou equivalente): confere antes de mexer nas modalidades, para não
   // apagar as atuais e falhar no meio. O banco confere de novo (rank_below_teacher_min).
-  const [{ data: artRows }, { data: rankRows }] = await Promise.all([
+  const [{ data: artRows }, { data: rankRows }, { data: systemRows }] = await Promise.all([
     supabase.from("martial_arts").select("id, has_ranks, teacher_min_ordinal").in("id", d.martialArts.map((m) => m.martialArtId)),
-    supabase.from("martial_art_ranks").select("id, martial_art_id, ordinal, name").eq("track", "adult").in("martial_art_id", d.martialArts.map((m) => m.martialArtId)),
+    supabase.from("martial_art_ranks").select("id, martial_art_id, rank_system_id, ordinal, name").eq("track", "adult").in("martial_art_id", d.martialArts.map((m) => m.martialArtId)),
+    supabase.from("rank_systems").select("id, martial_art_id, name, is_default, teacher_min_ordinal, sort_order").in("martial_art_id", d.martialArts.map((m) => m.martialArtId)),
   ]);
   const invalid = d.martialArts.some((m) => {
     const art = artRows?.find((a) => a.id === m.martialArtId);
     if (!art) return true;
     if (!art.has_ranks) return false;
-    const allowed = teacherRankOptions(
+    const allowed = teacherRankOptionsBySystem(
       { hasRanks: art.has_ranks, teacherMinOrdinal: art.teacher_min_ordinal },
+      (systemRows ?? [])
+        .filter((s) => s.martial_art_id === art.id)
+        .map((s) => ({ id: s.id, name: s.name, isDefault: s.is_default, teacherMinOrdinal: s.teacher_min_ordinal, sortOrder: s.sort_order })),
       (rankRows ?? []).filter((r) => r.martial_art_id === art.id),
     );
     return !allowed.some((r) => r.id === m.rankId);

@@ -42,7 +42,7 @@ export function RankBelt({ name, color, secondaryColor, degree = 0, confirmed, a
 
 function RankGraphic({ style, main, secondary, degree, name }: { style: RankStyle; main: string; secondary: string | null; degree: number; name: string | null }) {
   if (style === "corda") return <Cord main={main} secondary={secondary} />;
-  if (style === "kruang") return <Kruang main={main} secondary={secondary} />;
+  if (style === "kruang") return <Kruang main={main} secondary={secondary} tip={rankTipColor(name)} />;
 
   const background = secondary ? `repeating-linear-gradient(90deg, ${main} 0 14px, ${secondary} 14px 28px)` : main;
   if (style === "faixa") {
@@ -85,8 +85,11 @@ function Cord({ main, secondary }: { main: string; secondary: string | null }) {
   );
 }
 
-/** Kruang (prajied) do Muay Thai: cordão de braço trançado. "e Branco" trança a cor com a segunda. */
-function Kruang({ main, secondary }: { main: string; secondary: string | null }) {
+/**
+ * Kruang (prajied) do Muay Thai: cordão de braço trançado. CBMTT: "e Branco" trança a cor com a segunda.
+ * CBMT: "ponta azul-claro" pinta as pontas soltas com a cor da ponta.
+ */
+function Kruang({ main, secondary, tip }: { main: string; secondary: string | null; tip: string | null }) {
   return (
     <svg aria-hidden width="56" height="20" viewBox="0 0 56 20" className="shrink-0">
       <ellipse cx="14" cy="10" rx="10" ry="7" fill="none" stroke={OUTLINE} strokeWidth="6" />
@@ -95,6 +98,12 @@ function Kruang({ main, secondary }: { main: string; secondary: string | null })
       <path d="M24 10 L40 6 M24 10 L44 14" stroke={OUTLINE} strokeWidth="4.5" strokeLinecap="round" />
       <path d="M24 10 L40 6 M24 10 L44 14" stroke={main} strokeWidth="3" strokeLinecap="round" />
       <path d="M24 10 L40 6 M24 10 L44 14" stroke={secondary ?? "rgba(0,0,0,0.22)"} strokeWidth="3" strokeDasharray="2 3" />
+      {tip && (
+        <g data-rank-tip="">
+          <path d="M34 7.5 L40 6 M36 12.4 L44 14" stroke={OUTLINE} strokeWidth="5" strokeLinecap="round" />
+          <path d="M34 7.5 L40 6 M36 12.4 L44 14" stroke={tip} strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      )}
     </svg>
   );
 }

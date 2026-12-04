@@ -31,6 +31,41 @@ describe('critério de professor', () => {
   });
 });
 
+describe('critério de professor por sistema (Muay Thai: CBMTT e CBMT)', () => {
+  const systems = [
+    { id: 'cbmt', name: 'CBMT', isDefault: false, teacherMinOrdinal: 9, sortOrder: 1 },
+    { id: 'cbmtt', name: 'CBMTT', isDefault: true, teacherMinOrdinal: null, sortOrder: 0 },
+  ];
+  const ranks = [
+    { id: 'a', rank_system_id: 'cbmtt', ordinal: 11, name: 'Kruang Vermelho e Branco' },
+    { id: 'b', rank_system_id: 'cbmtt', ordinal: 12, name: 'Kruang Preto' },
+    { id: 'c', rank_system_id: 'cbmtt', ordinal: 13, name: 'Kruang Preto e Branco (Kru)' },
+    // "ponta preta" no nome, mas o mínimo configurado da CBMT é o 9º (Preto "Professor").
+    { id: 'd', rank_system_id: 'cbmt', ordinal: 8, name: 'Kruang Azul-escuro ponta preta (Instrutor)' },
+    { id: 'e', rank_system_id: 'cbmt', ordinal: 9, name: 'Kruang Preto (Professor)' },
+  ];
+  const art = { hasRanks: true, teacherMinOrdinal: null };
+
+  it('cada sistema usa o próprio mínimo, padrão primeiro, com o nome do sistema', async () => {
+    const { teacherRankOptionsBySystem } = await import('./index');
+    expect(teacherRankOptionsBySystem(art, systems, ranks).map((r) => [r.id, r.systemName])).toEqual([
+      ['b', 'CBMTT'],
+      ['c', 'CBMTT'],
+      ['e', 'CBMT'],
+    ]);
+  });
+
+  it('com um sistema só, sem nome de sistema; o mínimo da modalidade vale no padrão', async () => {
+    const { teacherRankOptionsBySystem } = await import('./index');
+    const capo = capoeira.map((r, i) => ({ ...r, id: String(i), rank_system_id: 'p' }));
+    const opts = teacherRankOptionsBySystem({ hasRanks: true, teacherMinOrdinal: 8 }, [{ id: 'p', name: 'Padrão', isDefault: true, teacherMinOrdinal: null }], capo);
+    expect(opts.map((r) => [r.name, r.systemName])).toEqual([
+      ['Corda Vermelha (Professor)', null],
+      ['Corda Branca (Mestre)', null],
+    ]);
+  });
+});
+
 describe('próxima aula (horário de Brasília)', () => {
   // 18:30 em Brasília (21:30 UTC); o dia da semana é calculado no teste.
   const now = new Date('2026-11-25T21:30:00Z');

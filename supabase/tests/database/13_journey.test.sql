@@ -20,7 +20,7 @@ select r.id as branca from public.martial_art_ranks r where r.martial_art_id = :
 select r.id as azul from public.martial_art_ranks r where r.martial_art_id = :'bjj' and r.ordinal = 2 \gset
 select r.id as roxa from public.martial_art_ranks r where r.martial_art_id = :'bjj' and r.ordinal = 3 \gset
 select r.id as coral from public.martial_art_ranks r where r.martial_art_id = :'bjj' and r.ordinal = 6 \gset
-select r.id as kruang from public.martial_art_ranks r where r.martial_art_id = :'mt' and r.ordinal = 1 \gset
+select r.id as kruang from public.martial_art_ranks r where r.rank_system_id = public.default_rank_system(:'mt') and r.ordinal = 1 \gset
 insert into public.academies (name, created_by) values ('Academia Jornada', :'mestre') returning id as acad \gset
 insert into public.academies (name, created_by) values ('Outra Academia', :'mestre') returning id as acad2 \gset
 insert into public.academy_units (academy_id, name, city, state) values (:'acad2', 'Sede', 'Curitiba', 'PR') returning id as unit2 \gset

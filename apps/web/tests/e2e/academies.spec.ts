@@ -152,17 +152,20 @@ test.describe("gestão de academia e vínculos", () => {
     // Sem graduação numa modalidade com faixa: não ativa.
     await candidate.page.getByRole("button", { name: "Ativar perfil de professor" }).click();
     await expect(candidate.page.getByText("Nas modalidades com faixa, escolha sua graduação (faixa preta ou equivalente).")).toBeVisible();
-    // Só aparecem graduações a partir do Kruang Preto.
+    // Só aparecem graduações a partir do Kruang Preto, em cada sistema (CBMTT e CBMT).
     const rank = candidate.page.getByLabel("Sua graduação em Muay Thai (obrigatória)");
     await expect(rank.locator("option")).toHaveText([
       "Escolha sua graduação",
-      "Kruang Preto",
-      "Kruang Preto e Branco (Kru)",
-      "Kruang Prata (Arjarn)",
-      "Kruang Ouro (Arjarn Yai)",
-      "Kruang Ouro e Prata",
+      "Kruang Preto · CBMTT",
+      "Kruang Preto e Branco (Kru) · CBMTT",
+      "Kruang Prata (Arjarn) · CBMTT",
+      "Kruang Ouro (Arjarn Yai) · CBMTT",
+      "Kruang Ouro e Prata · CBMTT",
+      "Kruang Preto (Professor) · CBMT",
+      "Kruang Preto ponta branca (Mestre) · CBMT",
+      "Kruang Preto ponta branca e vermelha (Grão-mestre) · CBMT",
     ]);
-    await rank.selectOption({ label: "Kruang Preto" });
+    await rank.selectOption({ label: "Kruang Preto · CBMTT" });
     await candidate.page.getByRole("button", { name: "Ativar perfil de professor" }).click();
     await expect(candidate.page.getByText("Pronto! Seu perfil de professor já está ativo.")).toBeVisible();
     await candidate.page.reload();

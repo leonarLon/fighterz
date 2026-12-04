@@ -10,9 +10,9 @@ select id as cap from public.martial_arts where slug = 'capoeira' \gset
 select id as judo from public.martial_arts where slug = 'judo' \gset
 select id as tkd from public.martial_arts where slug = 'taekwondo' \gset
 
--- Muay Thai: os 16 kruangs da CBMTT, nessa ordem.
+-- Muay Thai: os 16 kruangs da CBMTT (sistema padrão), nessa ordem. A CBMT é testada em 37_rank_systems.
 select results_eq(
-  format($$ select name from public.martial_art_ranks where martial_art_id = %L and track = 'adult' order by ordinal $$, :'mt'),
+  format($$ select name from public.martial_art_ranks where rank_system_id = public.default_rank_system(%L) and track = 'adult' order by ordinal $$, :'mt'),
   $$ values ('Kruang Branco'), ('Kruang Amarelo'), ('Kruang Amarelo e Branco'), ('Kruang Verde'), ('Kruang Verde e Branco'),
             ('Kruang Azul'), ('Kruang Azul e Branco'), ('Kruang Marrom'), ('Kruang Marrom e Branco'), ('Kruang Vermelho'),
             ('Kruang Vermelho e Branco'), ('Kruang Preto'), ('Kruang Preto e Branco (Kru)'), ('Kruang Prata (Arjarn)'),
@@ -34,8 +34,8 @@ select is((select count(*)::int from public.martial_arts m where not m.has_ranks
 
 -- Ordem sem buracos em todas as modalidades.
 select is((select count(*)::int from (
-  select martial_art_id, max(ordinal) = count(*) and min(ordinal) = 1 as ok
-  from public.martial_art_ranks where track = 'adult' group by martial_art_id) s where not ok), 0, 'ordinais contínuos de 1 a N');
+  select rank_system_id, max(ordinal) = count(*) and min(ordinal) = 1 as ok
+  from public.martial_art_ranks where track = 'adult' group by rank_system_id) s where not ok), 0, 'ordinais contínuos de 1 a N em cada sistema');
 
 -- Judô (CBJ): cinza entre a branca e a azul. Taekwondo (CBTKD): vermelha ponta preta antes da preta.
 select results_eq(

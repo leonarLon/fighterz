@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { ACHIEVEMENT_TYPES, ACHIEVEMENT_TYPE_LABELS, MEDALS, MEDAL_LABELS, degreeOptions } from "@figtherz/core";
-import { addAchievement, addJourneyArt, addPromotion } from "@/app/actions/journey";
+import { addAchievement, addJourneyArt, addPromotion, setRankSystem } from "@/app/actions/journey";
 import { Button } from "@/components/ui/button";
 import { InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { FormMessage } from "@/components/ui/form-message";
@@ -11,15 +12,28 @@ import { idleState } from "@/lib/form-state";
 type Option = { id: string; name: string };
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
-export function AddArtForm({ arts }: { arts: Option[] }) {
+/** Sistema de graduação (CBMTT e CBMT no Muay Thai). O primeiro da lista é o padrão. */
+export type RankSystemOption = { id: string; name: string; description: string | null };
+
+export function AddArtForm({ arts }: { arts: (Option & { systems?: RankSystemOption[] })[] }) {
   const [state, action, pending] = useActionState(addJourneyArt, idleState);
   const v = state.values;
   const e = state.fieldErrors ?? {};
+  const [artId, setArtId] = useState(v?.martialArtId ?? "");
+  const systems = arts.find((a) => a.id === artId)?.systems ?? [];
   if (arts.length === 0) return <p className="text-muted">Todas as modalidades já estão na sua jornada.</p>;
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormMessage status={state.status} message={state.message} />
-      <SelectField id="martialArtId" label="Modalidade" defaultValue={v?.martialArtId ?? ""} errors={e.martialArtId} required>
+      <SelectField
+        id="martialArtId"
+        name="martialArtId"
+        label="Modalidade"
+        value={artId}
+        onChange={(ev) => setArtId(ev.target.value)}
+        errors={e.martialArtId}
+        required
+      >
         <option value="">Escolha</option>
         {arts.map((a) => (
           <option key={a.id} value={a.id}>
@@ -27,6 +41,21 @@ export function AddArtForm({ arts }: { arts: Option[] }) {
           </option>
         ))}
       </SelectField>
+      {systems.length > 1 && (
+        <SelectField
+          id="rankSystemId"
+          key={artId}
+          label="Sistema de graduação"
+          defaultValue={systems[0]!.id}
+          help="Escolha o sistema da sua academia ou federação. Dá para trocar enquanto não houver graduação registrada."
+        >
+          {systems.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.description ? `${s.name} (${s.description})` : s.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <InputField id="startedOn" label="Começou em (opcional)" type="date" max={today()} defaultValue={v?.startedOn ?? ""} errors={e.startedOn} />
         <InputField
@@ -42,6 +71,54 @@ export function AddArtForm({ arts }: { arts: Option[] }) {
         Adicionar modalidade
       </Button>
     </form>
+  );
+}
+
+/** Troca do sistema de graduação de uma modalidade da jornada (só sem graduações registradas). */
+export function RankSystemSwitch({
+  userMartialArtId,
+  artName,
+  current,
+  systems,
+}: {
+  userMartialArtId: string;
+  artName: string;
+  current: string;
+  systems: RankSystemOption[];
+}) {
+  const router = useRouter();
+  const [value, setValue] = useState(current);
+  const [result, setResult] = useState<{ status: "success" | "error"; message: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const id = `rankSystem-${userMartialArtId.slice(0, 8)}`;
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-end gap-2">
+        <SelectField id={id} label={`Sistema de graduação em ${artName}`} value={value} onChange={(ev) => setValue(ev.target.value)}>
+          {systems.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.description ? `${s.name} (${s.description})` : s.name}
+            </option>
+          ))}
+        </SelectField>
+        <Button
+          type="button"
+          variant="secondary"
+          loading={pending}
+          disabled={value === current}
+          onClick={() =>
+            startTransition(async () => {
+              const r = await setRankSystem(userMartialArtId, value);
+              setResult(r.ok ? { status: "success", message: "Sistema trocado." } : { status: "error", message: r.message ?? "Não foi possível trocar." });
+              if (r.ok) router.refresh();
+            })
+          }
+        >
+          Trocar sistema
+        </Button>
+      </div>
+      {result && <FormMessage status={result.status} message={result.message} />}
+    </div>
   );
 }
 

@@ -22,6 +22,8 @@ const ERRORS: Record<string, string> = {
   "23505": "Essa modalidade já está na sua jornada.",
   degree_exceeds_max: "Essa graduação não aceita tantos graus.",
   rank_not_in_martial_art: "A graduação não pertence a essa modalidade.",
+  rank_not_in_rank_system: "A graduação não é do sistema escolhido para essa modalidade.",
+  rank_system_has_promotions: "Para trocar o sistema, apague antes as graduações registradas nesta modalidade.",
   promoted_on_in_future: "A data da graduação não pode ser no futuro.",
   teacher_not_approved: "Essa pessoa não é professor aprovado na plataforma.",
   trained_at_in_future: "O treino não pode ser no futuro.",
@@ -56,16 +58,36 @@ export async function addJourneyArt(_prev: FormState, formData: FormData): Promi
   const parsed = journeyArtSchema.safeParse(v);
   if (!parsed.success) return fromZodError(parsed.error, v);
 
+  // Sistema de graduação (só aparece no formulário quando a modalidade tem mais de um). Vazio: o padrão.
+  const rawSystem = formData.get("rankSystemId");
   const supabase = await createClient();
+  let rankSystemId = typeof rawSystem === "string" && UUID.test(rawSystem) ? rawSystem : null;
+  if (!rankSystemId) {
+    const { data } = await supabase.rpc("default_rank_system", { p_art: parsed.data.martialArtId });
+    rankSystemId = data ?? null;
+  }
+  if (!rankSystemId) return { status: "error", message: "Modalidade não encontrada.", values: v };
   const { error } = await supabase.from("user_martial_arts").insert({
     user_id: user.id,
     martial_art_id: parsed.data.martialArtId,
+    rank_system_id: rankSystemId,
     started_on: parsed.data.startedOn,
     federation: parsed.data.federation,
   });
   if (error) return { status: "error", message: message(error, "Não foi possível adicionar a modalidade."), values: v };
   revalidatePath(routes.journey);
   return { status: "success", message: "Modalidade adicionada. Agora registre sua graduação." };
+}
+
+/** Troca o sistema de graduação (ex.: CBMTT → CBMT). O banco recusa se já houver graduação registrada. */
+export async function setRankSystem(userMartialArtId: string, rankSystemId: string): Promise<Result> {
+  await requireUser();
+  if (!UUID.test(userMartialArtId) || !UUID.test(rankSystemId)) return { ok: false, message: "Sistema inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("user_martial_arts").update({ rank_system_id: rankSystemId }).eq("id", userMartialArtId);
+  if (error) return { ok: false, message: message(error, "Não foi possível trocar o sistema.") };
+  revalidatePath(routes.journey);
+  return { ok: true };
 }
 
 export async function removeJourneyArt(id: string): Promise<Result> {

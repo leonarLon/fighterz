@@ -57,15 +57,28 @@ export function ActiveToggle({ id, name, active }: { id: string; name: string; a
   );
 }
 
-export function RankForm({ martialArtId, artName }: { martialArtId: string; artName: string }) {
+export function RankForm({
+  martialArtId,
+  artName,
+  rankSystemId,
+  systemName,
+}: {
+  martialArtId: string;
+  artName: string;
+  /** Sistema de graduação (CBMTT/CBMT no Muay Thai). Sem ele, o banco usa o padrão. */
+  rankSystemId?: string;
+  /** Só quando a modalidade tem mais de um sistema. */
+  systemName?: string | null;
+}) {
   const [state, action, pending] = useActionState(addRank, idleState);
   const e = state.fieldErrors ?? {};
   const v = state.values;
-  const id = (n: string) => `${n}-${martialArtId.slice(0, 8)}`;
+  const id = (n: string) => `${n}-${(rankSystemId ?? martialArtId).slice(0, 8)}`;
   return (
-    <form action={action} className="space-y-3" noValidate aria-label={`Nova graduação em ${artName}`}>
+    <form action={action} className="space-y-3" noValidate aria-label={`Nova graduação em ${artName}${systemName ? ` (${systemName})` : ""}`}>
       <FormMessage status={state.status} message={state.message} />
       <input type="hidden" name="martialArtId" value={martialArtId} />
+      {rankSystemId && <input type="hidden" name="rankSystemId" value={rankSystemId} />}
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem_7rem]">
         <InputField id={id("name")} name="name" label="Nova graduação" maxLength={60} defaultValue={v?.name ?? ""} errors={e.name} />
         <InputField id={id("color")} name="color" label="Cor (#RRGGBB)" maxLength={7} placeholder="#1D4ED8" defaultValue={v?.color ?? ""} errors={e.color} />

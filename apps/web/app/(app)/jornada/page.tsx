@@ -26,7 +26,7 @@ import { FormMessage } from "@/components/ui/form-message";
 import { PageHeader } from "@/components/ui/page-header";
 import { RankBelt } from "@/components/journey/rank-belt";
 import { StudentLinkList, type StudentLink } from "@/components/teacher/student-links";
-import { AddArtForm, AchievementForm, PromotionForm } from "./forms";
+import { AddArtForm, AchievementForm, PromotionForm, RankSystemSwitch, type RankSystemOption } from "./forms";
 import { DeleteButton } from "./delete-button";
 
 export const metadata: Metadata = { title: "Minha jornada" };
@@ -53,11 +53,12 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
     { data: monthCheckins },
     { data: recent },
     { data: teacherLinks },
+    { data: rankSystems },
   ] = await Promise.all([
     supabase.from("journey_cards").select("*").eq("user_id", user.id).order("sort_order"),
     supabase.from("promotion_cards").select("*").eq("user_id", user.id).order("promoted_on", { ascending: false }),
     supabase.from("martial_arts").select("id, name, has_ranks").order("sort_order"),
-    supabase.from("martial_art_ranks").select("id, name, martial_art_id, ordinal, max_degrees").eq("track", "adult").order("ordinal"),
+    supabase.from("martial_art_ranks").select("id, name, martial_art_id, rank_system_id, ordinal, max_degrees").eq("track", "adult").order("ordinal"),
     supabase.from("academy_memberships").select("academy_id, academies(name)").eq("user_id", user.id).eq("status", "active"),
     supabase.from("athlete_achievements").select("*, martial_arts(name)").eq("user_id", user.id).order("achieved_on", { ascending: false }),
     supabase
@@ -68,7 +69,13 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
       .lt("trained_at", to.toISOString()),
     supabase.from("checkin_cards").select("*").eq("user_id", user.id).order("trained_at", { ascending: false }).limit(10),
     supabase.from("teacher_student_cards").select("*").eq("student_id", user.id).order("created_at").limit(100),
+    supabase.from("rank_systems").select("id, martial_art_id, name, description, is_default, sort_order").order("sort_order"),
   ]);
+  // Sistemas de graduação por modalidade, o padrão primeiro (CBMTT e CBMT no Muay Thai).
+  const systemsByArt = new Map<string, RankSystemOption[]>();
+  for (const s of [...(rankSystems ?? [])].sort((a, b) => Number(b.is_default) - Number(a.is_default) || a.sort_order - b.sort_order)) {
+    systemsByArt.set(s.martial_art_id, [...(systemsByArt.get(s.martial_art_id) ?? []), { id: s.id, name: s.name, description: s.description }]);
+  }
   const teachers: StudentLink[] = (teacherLinks ?? []).map((l) => ({
     teacherId: l.teacher_id!,
     studentId: l.student_id!,
@@ -111,7 +118,8 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
           <div className="space-y-4">
             {(journey ?? []).map((j) => {
               const history = (promotions ?? []).filter((p) => p.user_martial_art_id === j.id);
-              const artRanks = (ranks ?? []).filter((r) => r.martial_art_id === j.martial_art_id);
+              const artRanks = (ranks ?? []).filter((r) => r.rank_system_id === j.rank_system_id);
+              const artSystems = systemsByArt.get(j.martial_art_id!) ?? [];
               return (
                 <Card key={j.id}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -126,6 +134,16 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
                   </div>
                   {j.has_ranks && (
                     <div className="mt-3">
+                      {artSystems.length > 1 &&
+                        (history.length === 0 ? (
+                          <div className="mb-3">
+                            <RankSystemSwitch userMartialArtId={j.id!} artName={j.martial_art_name!} current={j.rank_system_id!} systems={artSystems} />
+                          </div>
+                        ) : (
+                          <p className="mb-2 text-[13px] text-muted">
+                            Sistema de graduação: <span className="font-semibold">{j.rank_system_name}</span>. Para trocar, apague antes as graduações registradas.
+                          </p>
+                        ))}
                       <p className="mb-1 text-[13px] font-semibold text-muted">{j.rank_name ? "Graduação atual (a maior registrada)" : "Nenhuma graduação registrada"}</p>
                       <RankBelt
                         artSlug={j.martial_art_slug}
@@ -207,7 +225,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
           </div>
           {(journey ?? []).length === 0 ? (
             <Card>
-              <AddArtForm arts={(arts ?? []).map((a) => ({ id: a.id, name: a.name }))} />
+              <AddArtForm arts={(arts ?? []).map((a) => ({ id: a.id, name: a.name, systems: systemsByArt.get(a.id) }))} />
             </Card>
           ) : (
             <details className="mt-4 rounded-md border border-dashed border-border">
@@ -215,7 +233,9 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
                 <Plus aria-hidden className="size-4" /> Adicionar modalidade
               </summary>
               <div className="border-t border-border p-3">
-                <AddArtForm arts={(arts ?? []).filter((a) => !usedArts.has(a.id)).map((a) => ({ id: a.id, name: a.name }))} />
+                <AddArtForm
+                  arts={(arts ?? []).filter((a) => !usedArts.has(a.id)).map((a) => ({ id: a.id, name: a.name, systems: systemsByArt.get(a.id) }))}
+                />
               </div>
             </details>
           )}

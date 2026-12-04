@@ -94,7 +94,9 @@ Desde a migration 30, o aluno só indica para confirmar graduação (`rank_promo
 
 **martial_art_ranks**: catálogo de graduações por modalidade
 `id`, `martial_art_id FK`, `ordinal int` (ordem), `name` ("Faixa Azul", "Kruang 3", "1º Dan"), `color_hex` (nullable), `secondary_color_hex` (nullable, faixas bicolores como a coral; adicionada na Fase 2), `max_degrees int default 0` (graus/stripes), `min_age int` (ex.: faixas infantis), `track enum('adult','kids')`.
-unique(martial_art_id, track, ordinal).
+unique(rank_system_id, track, ordinal) (até a migration 36 era por modalidade). `rank_system_id FK` (migration 37).
+
+**rank_systems** (migration 37): sistemas de graduação de uma modalidade. `id`, `martial_art_id FK`, `slug`, `name`, `description`, `is_default` (um por modalidade, criado por trigger), `teacher_min_ordinal` (nulo: primeira "pret"), `sort_order`. Muay Thai: CBMTT (padrão, 16 kruangs) e CBMT (11). `user_martial_arts.rank_system_id` guarda o sistema escolhido (troca só sem graduações); a graduação registrada precisa ser desse sistema.
 
 > Exemplo BJJ adulto: branca(4 graus) → azul(4) → roxa(4) → marrom(4) → preta(6) → coral → vermelha. Muay Thai, Judô, Karatê, Taekwondo, Capoeira e Krav Maga recebem suas próprias listas no seed. Como sistemas variam entre federações, o seed traz um padrão comum e admite `federation text` opcional na graduação do usuário.
 

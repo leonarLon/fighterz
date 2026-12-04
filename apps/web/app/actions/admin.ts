@@ -171,15 +171,24 @@ export async function addRank(_prev: FormState, formData: FormData): Promise<For
   const parsed = rankSchema.safeParse(values);
   if (!parsed.success) return fromZodError(parsed.error, values);
   const supabase = await createClient();
+  // A ordem é contada dentro do sistema de graduação (migration 37). Sem sistema: o padrão da modalidade.
+  const rawSystem = formData.get("rankSystemId");
+  let rankSystemId = typeof rawSystem === "string" && /^[0-9a-f-]{36}$/i.test(rawSystem) ? rawSystem : null;
+  if (!rankSystemId) {
+    const { data } = await supabase.rpc("default_rank_system", { p_art: parsed.data.martialArtId });
+    rankSystemId = data ?? null;
+  }
+  if (!rankSystemId) return { status: "error", message: "Modalidade sem sistema de graduação.", values };
   const { data: last } = await supabase
     .from("martial_art_ranks")
     .select("ordinal")
-    .eq("martial_art_id", parsed.data.martialArtId)
+    .eq("rank_system_id", rankSystemId)
     .eq("track", "adult")
     .order("ordinal", { ascending: false })
     .limit(1)
     .maybeSingle();
   const { error } = await supabase.from("martial_art_ranks").insert({
+    rank_system_id: rankSystemId,
     martial_art_id: parsed.data.martialArtId,
     name: parsed.data.name,
     color_hex: parsed.data.color,

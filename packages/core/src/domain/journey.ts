@@ -187,7 +187,7 @@ export const RANK_NOUN: Record<RankStyle, string> = {
   kruang: 'kruang',
 };
 
-/** Cor da ponta escrita no nome ("Faixa Vermelha ponta preta"): só a faixa lisa usa. */
+/** Cor da ponta escrita no nome ("Faixa Vermelha ponta preta", "Kruang Vermelho ponta azul-claro"). */
 const TIP_COLORS: Record<string, string> = {
   preta: '#111111',
   preto: '#111111',
@@ -195,9 +195,11 @@ const TIP_COLORS: Record<string, string> = {
   branco: '#FFFFFF',
   vermelha: '#DC2626',
   vermelho: '#DC2626',
+  'azul-claro': '#60A5FA',
+  'azul-escuro': '#1E3A8A',
 };
 
 export function rankTipColor(rankName: string | null | undefined): string | null {
-  const match = /\bponta\s+(\p{L}+)/iu.exec(rankName ?? '');
+  const match = /\bponta\s+(\p{L}+(?:-\p{L}+)?)/iu.exec(rankName ?? '');
   return match ? (TIP_COLORS[match[1]!.toLowerCase()] ?? null) : null;
 }

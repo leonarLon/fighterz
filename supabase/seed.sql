@@ -358,7 +358,8 @@ begin
     values (r.id, r.name, r.bio, 5 + r.weekday * 2, true, r.username || '@figtherz.local');
     update public.teacher_profiles set status = 'approved', reviewed_at = now() where user_id = r.id;
     insert into public.teacher_martial_arts (teacher_id, martial_art_id, rank_id)
-    select r.id, m.id, (select id from public.martial_art_ranks where martial_art_id = m.id and ordinal = r.rank_ordinal)
+    select r.id, m.id, (select id from public.martial_art_ranks
+                        where rank_system_id = public.default_rank_system(m.id) and ordinal = r.rank_ordinal)
     from public.martial_arts m where m.slug = r.art;
 
     insert into public.academy_memberships (academy_id, user_id, role, status, requested_by, approved_at)
@@ -380,9 +381,26 @@ begin
       insert into public.rank_promotions (user_martial_art_id, user_id, rank_id, degree, promoted_on)
       select v_uma, r.id, k.id, 0, date '2020-06-01'
       from public.martial_art_ranks k join public.martial_arts m on m.id = k.martial_art_id
-      where m.slug = r.art and k.ordinal = r.rank_ordinal;
+      where m.slug = r.art and k.rank_system_id = public.default_rank_system(m.id) and k.ordinal = r.rank_ordinal;
     end if;
   end loop;
+end;
+$$;
+
+-- Muay Thai pela CBMT (migration 37): atleta5 escolheu o sistema de 11 kruangs.
+do $$
+declare
+  v_user uuid := (select id from public.profiles where username = 'atleta5');
+  v_art  uuid := (select id from public.martial_arts where slug = 'muay-thai');
+  v_sys  uuid := (select id from public.rank_systems where martial_art_id = v_art and slug = 'cbmt');
+  v_uma  uuid;
+begin
+  insert into public.user_martial_arts (user_id, martial_art_id, rank_system_id, started_on, federation)
+  values (v_user, v_art, v_sys, '2022-03-01', 'CBMT') returning id into v_uma;
+  insert into public.rank_promotions (user_martial_art_id, user_id, rank_id, degree, promoted_on)
+  select v_uma, v_user, id, 0, d
+  from (values ('Kruang Branco ponta vermelha', date '2022-09-01'), ('Kruang Vermelho ponta azul-claro', date '2024-05-10')) as v(n, d)
+  join public.martial_art_ranks k on k.rank_system_id = v_sys and k.name = v.n;
 end;
 $$;
 

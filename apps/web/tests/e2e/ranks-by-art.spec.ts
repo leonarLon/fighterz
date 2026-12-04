@@ -57,3 +57,49 @@ test("perfil mostra kruang no Muay Thai, corda na Capoeira e faixa no Judô e no
     await expect(main.locator('[data-rank-style^="faixa"]').filter({ hasText: /Kruang|Corda/ })).toHaveCount(0);
   }
 });
+
+test("Muay Thai pela CBMT: escolhe o sistema, registra kruang com ponta e troca só sem graduação", async ({ page }) => {
+  test.setTimeout(90_000);
+  const user = await createConfirmedUser(page, "cbmt");
+  await page.goto("/jornada");
+
+  await page.getByLabel("Modalidade", { exact: true }).selectOption({ label: "Muay Thai" });
+  const system = page.getByLabel("Sistema de graduação", { exact: true });
+  await expect(system.locator("option")).toHaveText([/^CBMTT/, /^CBMT \(/]);
+  await system.selectOption({ label: "CBMT (Confederação Brasileira de Muay Thai · 11 kruangs)" });
+  await page.getByRole("button", { name: "Adicionar modalidade" }).click();
+  await expect(page.getByRole("heading", { level: 3, name: "Muay Thai" })).toBeVisible();
+
+  // Sem graduação, dá para trocar; a lista de graduações segue o sistema escolhido.
+  await expect(page.getByLabel("Sistema de graduação em Muay Thai")).toHaveValue(/.+/);
+  await register(page, "Muay Thai", "Kruang Vermelho ponta azul-claro", [
+    "Kruang Branco", "Kruang Branco ponta vermelha", "Kruang Vermelho", "Kruang Vermelho ponta azul-claro", "Kruang Azul-claro",
+    "Kruang Azul-claro ponta azul-escuro (Monitor)", "Kruang Azul-escuro (Instrutor auxiliar)", "Kruang Azul-escuro ponta preta (Instrutor)",
+    "Kruang Preto (Professor)", "Kruang Preto ponta branca (Mestre)", "Kruang Preto ponta branca e vermelha (Grão-mestre)",
+  ]);
+
+  // Com graduação registrada, o seletor some e o aviso explica como trocar.
+  await expect(page.getByLabel("Sistema de graduação em Muay Thai")).toHaveCount(0);
+  await expect(page.getByText(/Sistema de graduação: CBMT\. Para trocar, apague antes/)).toBeVisible();
+
+  // No perfil: kruang com a ponta desenhada e o nome do sistema.
+  await page.goto(`/u/${user.username}`);
+  const kruang = page.locator("main").locator('[data-rank-style="kruang"]').first();
+  await expect(kruang).toContainText("Kruang Vermelho ponta azul-claro");
+  await expect(kruang.locator("[data-rank-tip]")).toHaveCount(1);
+  await expect(page.locator("main").getByText("CBMT", { exact: true })).toBeVisible();
+});
+
+test("troca de CBMTT para CBMT antes de registrar graduação", async ({ page }) => {
+  await createConfirmedUser(page, "troca");
+  await page.goto("/jornada");
+  await addArt(page, "Muay Thai");
+  const switcher = page.getByLabel("Sistema de graduação em Muay Thai");
+  await switcher.selectOption({ label: "CBMT (Confederação Brasileira de Muay Thai · 11 kruangs)" });
+  await page.getByRole("button", { name: "Trocar sistema" }).click();
+  await expect(page.getByText("Sistema trocado.")).toBeVisible();
+  const details = page.locator("details", { has: page.getByText("Registrar graduação em Muay Thai") });
+  await details.locator("summary").click();
+  await expect(details.getByLabel("Graduação", { exact: true }).locator("option")).toContainText(["Kruang Preto (Professor)"]);
+  await expect(details.getByLabel("Graduação", { exact: true }).locator("option", { hasText: "Kruang Verde" })).toHaveCount(0);
+});

@@ -23,6 +23,14 @@ describe('rankTipColor', () => {
     expect(rankTipColor('Faixa Vermelha ponta preta')).toBe('#111111');
     expect(rankTipColor('Kruang Branco ponta vermelha')).toBe('#DC2626');
   });
+  it('pontas compostas da CBMT', () => {
+    expect(rankTipColor('Kruang Vermelho ponta azul-claro')).toBe('#60A5FA');
+    expect(rankTipColor('Kruang Azul-claro ponta azul-escuro (Monitor)')).toBe('#1E3A8A');
+    expect(rankTipColor('Kruang Azul-escuro ponta preta (Instrutor)')).toBe('#111111');
+    // "ponta branca e vermelha": a primeira cor vai na ponta (o nome completo continua no texto).
+    expect(rankTipColor('Kruang Preto ponta branca e vermelha (Grão-mestre)')).toBe('#FFFFFF');
+    expect(rankTipColor('Kruang Azul-claro')).toBeNull();
+  });
   it('sem ponta, nada', () => {
     expect(rankTipColor('Faixa Azul')).toBeNull();
     expect(rankTipColor(null)).toBeNull();

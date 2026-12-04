@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, ExternalLink, Info, XCircle } from "lucide-react";
-import { teacherRankOptions } from "@figtherz/core";
+import { teacherRankOptionsBySystem } from "@figtherz/core";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { daysAgoIso } from "@/lib/time";
@@ -21,22 +21,27 @@ export const metadata: Metadata = { title: "Área do professor" };
 export default async function TeacherAreaPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const [{ data: profile }, { data: me }, { data: arts }, { data: ranks }, { data: taught }] = await Promise.all([
+  const [{ data: profile }, { data: me }, { data: arts }, { data: ranks }, { data: taught }, { data: systems }] = await Promise.all([
     supabase.from("teacher_profiles").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.from("profiles").select("username").eq("id", user.id).single(),
     supabase.from("martial_arts").select("id, name, has_ranks, teacher_min_ordinal").order("sort_order"),
-    supabase.from("martial_art_ranks").select("id, name, martial_art_id, ordinal").eq("track", "adult").order("ordinal"),
+    supabase.from("martial_art_ranks").select("id, name, martial_art_id, rank_system_id, ordinal").eq("track", "adult").order("ordinal"),
     supabase.from("teacher_martial_arts").select("martial_art_id, rank_id").eq("teacher_id", user.id),
+    supabase.from("rank_systems").select("id, martial_art_id, name, is_default, teacher_min_ordinal, sort_order"),
   ]);
 
   // Só as graduações que permitem ser professor (faixa preta ou equivalente); o banco confere de novo.
   const artOptions = (arts ?? []).map((a) => ({
     id: a.id,
     name: a.name,
-    ranks: teacherRankOptions(
+    // Com mais de um sistema (Muay Thai: CBMTT e CBMT), o nome do sistema vai junto da graduação.
+    ranks: teacherRankOptionsBySystem(
       { hasRanks: a.has_ranks, teacherMinOrdinal: a.teacher_min_ordinal },
+      (systems ?? [])
+        .filter((s) => s.martial_art_id === a.id)
+        .map((s) => ({ id: s.id, name: s.name, isDefault: s.is_default, teacherMinOrdinal: s.teacher_min_ordinal, sortOrder: s.sort_order })),
       (ranks ?? []).filter((r) => r.martial_art_id === a.id),
-    ).map((r) => ({ id: r.id, name: r.name })),
+    ).map((r) => ({ id: r.id, name: r.systemName ? `${r.name} · ${r.systemName}` : r.name })),
   }));
   const certs = (profile?.certifications as { title: string; issuer: string | null; year: number | null }[] | undefined) ?? [];
   const initial: TeacherFormValues = {

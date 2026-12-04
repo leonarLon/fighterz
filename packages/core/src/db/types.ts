@@ -801,14 +801,14 @@ isOneToOne: false
                   ]
                 },"martial_art_ranks": {
                   Row: {
-                    "color_hex": string | null,"created_at": string,"id": string,"martial_art_id": string,"max_degrees": number,"min_age": number | null,"name": string,"ordinal": number,"secondary_color_hex": string | null,"track": Database["public"]['Enums']["rank_track"],"updated_at": string
+                    "color_hex": string | null,"created_at": string,"id": string,"martial_art_id": string,"max_degrees": number,"min_age": number | null,"name": string,"ordinal": number,"rank_system_id": string,"secondary_color_hex": string | null,"track": Database["public"]['Enums']["rank_track"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color_hex"?: string | null,"created_at"?: string,"id"?: string,"martial_art_id": string,"max_degrees"?: number,"min_age"?: number | null,"name": string,"ordinal": number,"secondary_color_hex"?: string | null,"track"?: Database["public"]['Enums']["rank_track"],"updated_at"?: string
+                    "color_hex"?: string | null,"created_at"?: string,"id"?: string,"martial_art_id": string,"max_degrees"?: number,"min_age"?: number | null,"name": string,"ordinal": number,"rank_system_id": string,"secondary_color_hex"?: string | null,"track"?: Database["public"]['Enums']["rank_track"],"updated_at"?: string
                   }
                   Update: {
-                    "color_hex"?: string | null,"created_at"?: string,"id"?: string,"martial_art_id"?: string,"max_degrees"?: number,"min_age"?: number | null,"name"?: string,"ordinal"?: number,"secondary_color_hex"?: string | null,"track"?: Database["public"]['Enums']["rank_track"],"updated_at"?: string
+                    "color_hex"?: string | null,"created_at"?: string,"id"?: string,"martial_art_id"?: string,"max_degrees"?: number,"min_age"?: number | null,"name"?: string,"ordinal"?: number,"rank_system_id"?: string,"secondary_color_hex"?: string | null,"track"?: Database["public"]['Enums']["rank_track"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -817,6 +817,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "martial_arts"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "martial_art_ranks_rank_system_fk"
+      columns: ["rank_system_id","martial_art_id"]
+isOneToOne: false
+      referencedRelation: "rank_systems"
+      referencedColumns: ["id","martial_art_id"]
     }
                   ]
                 },"martial_arts": {
@@ -1164,6 +1170,26 @@ isOneToOne: false
       columns: ["user_martial_art_id"]
 isOneToOne: false
       referencedRelation: "user_martial_arts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rank_systems": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"is_default": boolean,"martial_art_id": string,"name": string,"slug": string,"sort_order": number,"teacher_min_ordinal": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_default"?: boolean,"martial_art_id": string,"name": string,"slug": string,"sort_order"?: number,"teacher_min_ordinal"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_default"?: boolean,"martial_art_id"?: string,"name"?: string,"slug"?: string,"sort_order"?: number,"teacher_min_ordinal"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rank_systems_martial_art_id_fkey"
+      columns: ["martial_art_id"]
+isOneToOne: false
+      referencedRelation: "martial_arts"
       referencedColumns: ["id"]
     }
                   ]
@@ -1571,14 +1597,14 @@ isOneToOne: false
                   ]
                 },"user_martial_arts": {
                   Row: {
-                    "created_at": string,"current_degree": number,"current_rank_id": string | null,"federation": string | null,"id": string,"martial_art_id": string,"started_on": string | null,"updated_at": string,"user_id": string
+                    "created_at": string,"current_degree": number,"current_rank_id": string | null,"federation": string | null,"id": string,"martial_art_id": string,"rank_system_id": string,"started_on": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"current_degree"?: number,"current_rank_id"?: string | null,"federation"?: string | null,"id"?: string,"martial_art_id": string,"started_on"?: string | null,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"current_degree"?: number,"current_rank_id"?: string | null,"federation"?: string | null,"id"?: string,"martial_art_id": string,"rank_system_id": string,"started_on"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"current_degree"?: number,"current_rank_id"?: string | null,"federation"?: string | null,"id"?: string,"martial_art_id"?: string,"started_on"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"current_degree"?: number,"current_rank_id"?: string | null,"federation"?: string | null,"id"?: string,"martial_art_id"?: string,"rank_system_id"?: string,"started_on"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1593,6 +1619,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "martial_arts"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_martial_arts_rank_system_fk"
+      columns: ["rank_system_id","martial_art_id"]
+isOneToOne: false
+      referencedRelation: "rank_systems"
+      referencedColumns: ["id","martial_art_id"]
     },{
       foreignKeyName: "user_martial_arts_user_id_fkey"
       columns: ["user_id"]
@@ -1822,7 +1854,7 @@ isOneToOne: false
                   ]
                 },"journey_cards": {
                   Row: {
-                    "current_confirmed": boolean | null,"current_degree": number,"current_rank_id": string | null,"federation": string | null,"has_ranks": boolean,"id": string,"martial_art_id": string,"martial_art_name": string,"martial_art_slug": string,"max_degrees": number | null,"rank_color": string | null,"rank_name": string | null,"rank_secondary_color": string | null,"sort_order": number,"started_on": string | null,"user_id": string
+                    "current_confirmed": boolean | null,"current_degree": number,"current_rank_id": string | null,"federation": string | null,"has_ranks": boolean,"id": string,"martial_art_id": string,"martial_art_name": string,"martial_art_slug": string,"max_degrees": number | null,"rank_color": string | null,"rank_name": string | null,"rank_secondary_color": string | null,"rank_system_id": string,"rank_system_name": string | null,"sort_order": number,"started_on": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1838,6 +1870,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "martial_arts"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_martial_arts_rank_system_fk"
+      columns: ["rank_system_id","martial_art_id"]
+isOneToOne: false
+      referencedRelation: "rank_systems"
+      referencedColumns: ["id","martial_art_id"]
     },{
       foreignKeyName: "user_martial_arts_user_id_fkey"
       columns: ["user_id"]
@@ -2215,6 +2253,9 @@ isOneToOne: false
 "default_entitlement":
 { Args: { "p_key": string }; Returns: number
                            },
+"default_rank_system":
+{ Args: { "p_art": string }; Returns: string
+                           },
 "delete_comment":
 { Args: { "p_comment_id": string }; Returns: undefined
                            },
@@ -2552,6 +2593,9 @@ isOneToOne: false
                            },
 "purge_rate_limits":
 { Args: { "p_older_than"?: string }; Returns: number
+                           },
+"rank_system_teacher_min":
+{ Args: { "p_system": string }; Returns: number
                            },
 "recompute_commercial_risk":
 { Args: { "p_user": string }; Returns: number
