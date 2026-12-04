@@ -106,7 +106,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
             <Medal aria-hidden className="size-6 text-accent" /> Modalidades e graduações
           </h2>
           {(journey ?? []).length === 0 && (
-            <p className="mb-4 text-muted">Adicione a modalidade que você treina para registrar faixa, graus e o histórico.</p>
+            <p className="mb-4 text-muted">Adicione a modalidade que você treina para registrar a graduação (faixa, corda ou kruang), os graus e o histórico.</p>
           )}
           <div className="space-y-4">
             {(journey ?? []).map((j) => {
@@ -128,6 +128,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
                     <div className="mt-3">
                       <p className="mb-1 text-[13px] font-semibold text-muted">{j.rank_name ? "Graduação atual (a maior registrada)" : "Nenhuma graduação registrada"}</p>
                       <RankBelt
+                        artSlug={j.martial_art_slug}
                         name={j.rank_name}
                         color={j.rank_color}
                         secondaryColor={j.rank_secondary_color}
@@ -144,7 +145,7 @@ export default async function JourneyPage({ searchParams }: { searchParams: Prom
                         {history.map((p) => (
                           <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                             <div className="min-w-0">
-                              <RankBelt name={p.rank_name} color={p.rank_color} secondaryColor={p.rank_secondary_color} degree={p.degree} />
+                              <RankBelt artSlug={j.martial_art_slug} name={p.rank_name} color={p.rank_color} secondaryColor={p.rank_secondary_color} degree={p.degree} />
                               <p className="mt-1 text-[13px] text-muted">
                                 {formatDate(p.promoted_on!)}
                                 {p.academy_name ? ` · ${p.academy_name}` : ""}

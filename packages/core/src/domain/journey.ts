@@ -159,3 +159,45 @@ export function formatMonth(month: string): string {
   );
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
+
+/**
+ * Como cada modalidade mostra a graduação (bug de 04/12/2026: tudo aparecia como faixa de jiu-jitsu).
+ * - `faixa_ponteira`: faixa com ponteira e listras de grau (Jiu-Jitsu).
+ * - `faixa`: faixa lisa; dans e "ponta" vêm do nome (Judô, Karatê, Taekwondo, Krav Maga, Kickboxing).
+ * - `corda`: corda trançada com pontas (Capoeira).
+ * - `kruang`: cordão de braço trançado, o prajied (Muay Thai).
+ */
+export type RankStyle = 'faixa_ponteira' | 'faixa' | 'corda' | 'kruang';
+
+const RANK_STYLE_BY_ART: Record<string, RankStyle> = {
+  'jiu-jitsu': 'faixa_ponteira',
+  'muay-thai': 'kruang',
+  capoeira: 'corda',
+};
+
+export function rankStyle(martialArtSlug: string | null | undefined): RankStyle {
+  return (martialArtSlug && RANK_STYLE_BY_ART[martialArtSlug]) || 'faixa';
+}
+
+/** Palavra usada para a graduação na interface ("sua faixa", "sua corda", "seu kruang"). */
+export const RANK_NOUN: Record<RankStyle, string> = {
+  faixa_ponteira: 'faixa',
+  faixa: 'faixa',
+  corda: 'corda',
+  kruang: 'kruang',
+};
+
+/** Cor da ponta escrita no nome ("Faixa Vermelha ponta preta"): só a faixa lisa usa. */
+const TIP_COLORS: Record<string, string> = {
+  preta: '#111111',
+  preto: '#111111',
+  branca: '#FFFFFF',
+  branco: '#FFFFFF',
+  vermelha: '#DC2626',
+  vermelho: '#DC2626',
+};
+
+export function rankTipColor(rankName: string | null | undefined): string | null {
+  const match = /\bponta\s+(\p{L}+)/iu.exec(rankName ?? '');
+  return match ? (TIP_COLORS[match[1]!.toLowerCase()] ?? null) : null;
+}

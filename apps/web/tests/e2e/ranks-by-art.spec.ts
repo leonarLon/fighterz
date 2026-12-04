@@ -1,0 +1,59 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createConfirmedUser } from "./helpers";
+
+// Regressão (04/12/2026): quem treina Muay Thai via faixa de jiu-jitsu no perfil.
+// Cada modalidade mostra a própria graduação: kruang no Muay Thai, corda na Capoeira, faixa no Judô e no Jiu-Jitsu.
+
+async function addArt(page: Page, art: string) {
+  // Depois da primeira modalidade, o formulário fica num bloco recolhível.
+  const more = page.locator("details", { has: page.locator("summary", { hasText: "Adicionar modalidade" }) });
+  if ((await more.count()) > 0 && !(await more.evaluate((d: HTMLDetailsElement) => d.open))) await more.locator("summary").click();
+  await page.getByLabel("Modalidade", { exact: true }).selectOption({ label: art });
+  await page.getByRole("button", { name: "Adicionar modalidade" }).click();
+  await expect(page.getByRole("heading", { level: 3, name: art })).toBeVisible();
+}
+
+async function register(page: Page, art: string, rank: string, options: string[] | null = null) {
+  const details = page.locator("details", { has: page.getByText(`Registrar graduação em ${art}`) });
+  await details.locator("summary").click();
+  const form = details.locator("form");
+  const select = form.getByLabel("Graduação", { exact: true });
+  if (options) await expect(select.locator("option")).toHaveText(["Escolha", ...options]);
+  await select.selectOption({ label: rank });
+  await form.getByLabel("Data da graduação").fill("2026-06-01");
+  await form.getByRole("button", { name: "Registrar graduação" }).click();
+  await expect(page.getByText(new RegExp(`Graduação atual em ${art}: ${rank.replace(/[()]/g, "\\$&")}\\.`))).toBeVisible();
+}
+
+test("perfil mostra kruang no Muay Thai, corda na Capoeira e faixa no Judô e no Jiu-Jitsu", async ({ page }) => {
+  test.setTimeout(90_000);
+  const user = await createConfirmedUser(page, "graduacoes");
+  await page.goto("/jornada");
+
+  await addArt(page, "Muay Thai");
+  // Só kruangs da CBMTT na lista (nenhuma faixa de jiu-jitsu).
+  await register(page, "Muay Thai", "Kruang Verde e Branco", [
+    "Kruang Branco", "Kruang Amarelo", "Kruang Amarelo e Branco", "Kruang Verde", "Kruang Verde e Branco",
+    "Kruang Azul", "Kruang Azul e Branco", "Kruang Marrom", "Kruang Marrom e Branco", "Kruang Vermelho",
+    "Kruang Vermelho e Branco", "Kruang Preto", "Kruang Preto e Branco (Kru)", "Kruang Prata (Arjarn)",
+    "Kruang Ouro (Arjarn Yai)", "Kruang Ouro e Prata",
+  ]);
+  await addArt(page, "Capoeira");
+  await register(page, "Capoeira", "Corda Azul");
+  await addArt(page, "Judô");
+  await register(page, "Judô", "Faixa Cinza");
+  await addArt(page, "Jiu-Jitsu Brasileiro");
+  await register(page, "Jiu-Jitsu Brasileiro", "Faixa Azul");
+
+  // Na jornada e no perfil, cada uma no seu formato.
+  for (const path of ["/jornada", `/u/${user.username}`]) {
+    await page.goto(path);
+    const main = page.locator("main");
+    await expect(main.locator('[data-rank-style="kruang"]').first()).toContainText("Kruang Verde e Branco");
+    await expect(main.locator('[data-rank-style="corda"]').first()).toContainText("Corda Azul");
+    await expect(main.locator('[data-rank-style="faixa"]').first()).toContainText("Faixa Cinza");
+    await expect(main.locator('[data-rank-style="faixa_ponteira"]').first()).toContainText("Faixa Azul");
+    // Nenhuma graduação de Muay Thai ou Capoeira desenhada como faixa.
+    await expect(main.locator('[data-rank-style^="faixa"]').filter({ hasText: /Kruang|Corda/ })).toHaveCount(0);
+  }
+});

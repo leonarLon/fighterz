@@ -51,7 +51,7 @@ export default async function AdminMartialArtsPage() {
                     {artRanks.map((r) => (
                       <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
                         <span className="w-6 text-right tabular-nums text-muted">{r.ordinal}.</span>
-                        <RankBelt name={r.name} color={r.color_hex} secondaryColor={r.secondary_color_hex} degree={0} />
+                        <RankBelt artSlug={art.slug} name={r.name} color={r.color_hex} secondaryColor={r.secondary_color_hex} degree={0} />
                         <span className="text-[13px] text-muted">
                           {r.max_degrees === 0 ? "sem graus" : `até ${r.max_degrees} ${r.max_degrees === 1 ? "grau" : "graus"}`}
                         </span>

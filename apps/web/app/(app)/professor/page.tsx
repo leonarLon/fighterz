@@ -139,6 +139,7 @@ export default async function TeacherAreaPage() {
       username: p.user_username ?? "",
       displayName: p.user_display_name ?? "",
       martialArt: p.martial_art_name ?? "",
+      martialArtSlug: p.martial_art_slug,
       rankName: p.rank_name ?? "",
       rankColor: p.rank_color,
       rankSecondaryColor: p.rank_secondary_color,
@@ -170,7 +171,7 @@ export default async function TeacherAreaPage() {
           {(profile.status === "pending" || profile.status === "rejected") && (
             <p role="status" className="flex items-start gap-2 rounded-md border border-warning/40 px-3 py-2.5 text-sm font-medium text-warning">
               <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Perfil ainda não ativo. Para ser professor, marque pelo menos uma modalidade em que você é faixa preta (ou equivalente).
+              Perfil ainda não ativo. Para ser professor, marque pelo menos uma modalidade em que você é faixa preta ou equivalente (Kruang Preto no Muay Thai, Corda Vermelha na Capoeira).
               Modalidades sem graduação, como Boxe e MMA, não exigem faixa.
             </p>
           )}

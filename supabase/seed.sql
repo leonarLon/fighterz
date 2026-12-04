@@ -348,8 +348,8 @@ begin
     from (values
       ('atleta14', 'Sensei Rafael Teixeira', 'karate',    'dojo-horizonte',         'Karatê shotokan, kata e kumite para adultos.',        2, 19, 'all',          9),
       ('atleta15', 'Coach Sabrina Lopes',    'boxe',      'arena-norte-muay-thai',  'Boxe olímpico e condicionamento. Ex-atleta estadual.', 4, 18, 'beginner',     null),
-      ('atleta16', 'Kru Thiago Barros',      'muay-thai', 'equipe-raiz-combate',    'Muay Thai com foco em clinch e competição.',          3, 20, 'competition',  9),
-      ('atleta17', 'Sensei Úrsula Pinto',    'judo',      'tatame-central',         'Judô para iniciantes e preparação para faixa preta.', 5, 7,  'beginner',     8),
+      ('atleta16', 'Kru Thiago Barros',      'muay-thai', 'equipe-raiz-combate',    'Muay Thai com foco em clinch e competição.',          3, 20, 'competition',  12),
+      ('atleta17', 'Sensei Úrsula Pinto',    'judo',      'tatame-central',         'Judô para iniciantes e preparação para faixa preta.', 5, 7,  'beginner',     9),
       ('atleta18', 'Mestre Vinícius Cardoso','taekwondo', 'dojo-horizonte',         'Taekwondo olímpico, chutes e poomsae.',               6, 9,  'all',          12)
     ) as t(username, name, art, academy, bio, weekday, hour, level, rank_ordinal)
     join public.profiles p on p.username = t.username

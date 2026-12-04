@@ -1936,7 +1936,7 @@ isOneToOne: false
                   ]
                 },"promotion_cards": {
                   Row: {
-                    "academy_id": string | null,"academy_name": string | null,"academy_slug": string | null,"confirmed_at": string | null,"created_at": string,"degree": number,"id": string,"martial_art_id": string,"martial_art_name": string,"max_degrees": number,"notes": string | null,"promoted_on": string,"rank_color": string | null,"rank_id": string,"rank_name": string,"rank_ordinal": number,"rank_secondary_color": string | null,"teacher_display_name": string | null,"teacher_id": string | null,"teacher_username": string | null,"user_display_name": string,"user_id": string,"user_martial_art_id": string,"user_username": string | null,"verification": Database["public"]['Enums']["verification_status"]
+                    "academy_id": string | null,"academy_name": string | null,"academy_slug": string | null,"confirmed_at": string | null,"created_at": string,"degree": number,"id": string,"martial_art_id": string,"martial_art_name": string,"martial_art_slug": string,"max_degrees": number,"notes": string | null,"promoted_on": string,"rank_color": string | null,"rank_id": string,"rank_name": string,"rank_ordinal": number,"rank_secondary_color": string | null,"teacher_display_name": string | null,"teacher_id": string | null,"teacher_username": string | null,"user_display_name": string,"user_id": string,"user_martial_art_id": string,"user_username": string | null,"verification": Database["public"]['Enums']["verification_status"]
                   }
                   ComputedFields: never
                   Relationships: [

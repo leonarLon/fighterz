@@ -12,7 +12,7 @@ select id as branca from public.martial_art_ranks where martial_art_id = :'bjj' 
 select id as azul from public.martial_art_ranks where martial_art_id = :'bjj' and ordinal = 2 \gset
 select id as roxa from public.martial_art_ranks where martial_art_id = :'bjj' and ordinal = 3 \gset
 select id as marrom from public.martial_art_ranks where martial_art_id = :'bjj' and ordinal = 4 \gset
-select id as judo_azul from public.martial_art_ranks where martial_art_id = :'judo' and ordinal = 2 \gset
+select id as judo_azul from public.martial_art_ranks where martial_art_id = :'judo' and name = 'Faixa Azul' \gset
 
 select tests.authenticate_as(:'dono');
 insert into public.user_martial_arts (user_id, martial_art_id) values (:'dono', :'bjj') returning id as uma \gset

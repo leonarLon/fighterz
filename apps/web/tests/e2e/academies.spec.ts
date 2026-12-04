@@ -154,7 +154,14 @@ test.describe("gestão de academia e vínculos", () => {
     await expect(candidate.page.getByText("Nas modalidades com faixa, escolha sua graduação (faixa preta ou equivalente).")).toBeVisible();
     // Só aparecem graduações a partir do Kruang Preto.
     const rank = candidate.page.getByLabel("Sua graduação em Muay Thai (obrigatória)");
-    await expect(rank.locator("option")).toHaveText(["Escolha sua graduação", "Kruang Preto"]);
+    await expect(rank.locator("option")).toHaveText([
+      "Escolha sua graduação",
+      "Kruang Preto",
+      "Kruang Preto e Branco (Kru)",
+      "Kruang Prata (Arjarn)",
+      "Kruang Ouro (Arjarn Yai)",
+      "Kruang Ouro e Prata",
+    ]);
     await rank.selectOption({ label: "Kruang Preto" });
     await candidate.page.getByRole("button", { name: "Ativar perfil de professor" }).click();
     await expect(candidate.page.getByText("Pronto! Seu perfil de professor já está ativo.")).toBeVisible();

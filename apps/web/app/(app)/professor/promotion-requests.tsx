@@ -15,6 +15,7 @@ export type PromotionRequest = {
   martialArt: string;
   rankName: string;
   rankColor: string | null;
+  martialArtSlug: string | null;
   rankSecondaryColor: string | null;
   degree: number;
   promotedOn: string;
@@ -43,7 +44,7 @@ export function PromotionRequests({ items }: { items: PromotionRequest[] }) {
               {p.martialArt} · {formatDate(p.promotedOn)}
               {p.academyName ? ` · ${p.academyName}` : ""}
             </p>
-            <RankBelt className="mt-1" name={p.rankName} color={p.rankColor} secondaryColor={p.rankSecondaryColor} degree={p.degree} />
+            <RankBelt className="mt-1" artSlug={p.martialArtSlug} name={p.rankName} color={p.rankColor} secondaryColor={p.rankSecondaryColor} degree={p.degree} />
           </div>
           {done[p.id] ? (
             <p role="status" className="text-sm font-medium">

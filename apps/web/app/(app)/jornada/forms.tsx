@@ -101,7 +101,7 @@ export function PromotionForm({
       {initial && <input type="hidden" name="promotionId" value={initial.id} />}
       {initial?.confirmed && (
         <p className="rounded-md border border-border bg-bg px-3 py-2 text-[13px] text-muted">
-          Este registro foi confirmado pelo professor. Se mudar faixa, graus, data ou professor, ele volta a ser autodeclarado.
+          Este registro foi confirmado pelo professor. Se mudar a graduação, os graus, a data ou o professor, ele volta a ser autodeclarado.
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">

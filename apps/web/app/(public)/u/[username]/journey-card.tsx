@@ -28,7 +28,7 @@ export async function JourneyCard({ supabase, userId, isOwner = false }: { supab
     return (
       <Card>
         <h2 className="mb-1 font-display text-2xl font-semibold">Jornada</h2>
-        <p className="mb-4 text-muted">Mostre suas modalidades, sua faixa, seus treinos e suas conquistas no perfil.</p>
+        <p className="mb-4 text-muted">Mostre suas modalidades, sua graduação, seus treinos e suas conquistas no perfil.</p>
         <ButtonLink href={routes.journey} variant="secondary">
           <Medal aria-hidden className="size-4" /> Montar minha jornada
         </ButtonLink>
@@ -58,6 +58,7 @@ export async function JourneyCard({ supabase, userId, isOwner = false }: { supab
                   <span className="font-semibold">{a.martial_art_name}</span>
                   {a.has_ranks && a.rank_name ? (
                     <RankBelt
+                      artSlug={a.martial_art_slug}
                       name={a.rank_name}
                       color={a.rank_color}
                       secondaryColor={a.rank_secondary_color}
